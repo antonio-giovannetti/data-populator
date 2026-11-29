@@ -1,0 +1,189 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+                   xmlns:pro="http://www.liquibase.org/xml/ns/pro"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-3.8.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+  <changeSet author="antonio" id="1">
+      <createSequence cycle="false"
+                      incrementBy="1" minValue="0"
+                      sequenceName="hibernate_sequence" startValue="0" />
+    <createTable tableName="DM_LABEL">
+      <column name="label_key" type="varchar(64)">
+        <constraints primaryKey="true" nullable="false" />
+      </column>
+      <column name="doc" type="varchar(128)"></column>
+      <column name="it" type="varchar(128)"></column>
+      <column name="en" type="varchar(128)"></column>
+    </createTable>
+
+    <createTable tableName="DM_TABLE">
+      <column name="id" type="bigint">
+        <constraints primaryKey="true" nullable="false" />
+      </column>
+      <column name="context" type="varchar(64)">
+        <constraints nullable="false" />
+      </column>
+      <column name="name" type="varchar(64)">
+        <constraints nullable="false" />
+      </column>
+      <column name="db_name" type="varchar(64)">
+        <constraints nullable="false" unique="true"/>
+      </column>
+    </createTable>
+
+    <createTable tableName="DM_FIELD">
+      <column name="id" type="bigint">
+        <constraints primaryKey="true" nullable="false" />
+      </column>
+      <column name="name" type="varchar(64)">
+        <constraints nullable="false" />
+      </column>
+      <column name="type" type="varchar(32)">
+        <constraints nullable="false" />
+      </column>
+      <column name="remark" type="varchar(64)">
+        <constraints nullable="true" />
+      </column>
+      <column name="nullable" type="boolean" defaultValueBoolean="false">
+        <constraints nullable="false" />
+      </column>
+      <column name="autoinc" type="boolean" defaultValueBoolean="false">
+        <constraints nullable="false" />
+      </column>
+      <column name="multivalue" type="boolean" defaultValueBoolean="false">
+        <constraints nullable="false" />
+      </column>
+      <column name="db_name" type="varchar(64)">
+        <constraints nullable="false" />
+      </column>
+    </createTable>
+
+    <createTable tableName="DM_TF">
+      <column name="tid" type="bigint">
+        <constraints primaryKey="true" nullable="false" />
+      </column>
+      <column name="field_id" type="bigint">
+        <constraints primaryKey="true" nullable="false" />
+      </column>
+
+    </createTable>
+    <addUniqueConstraint tableName="DM_TABLE" columnNames="context,name" />
+    <addUniqueConstraint tableName="DM_TF" columnNames="field_id" />
+    <addForeignKeyConstraint baseTableName="DM_TF" baseColumnNames="tid" constraintName="FK_TF_T" referencedTableName="DM_TABLE"
+                             referencedColumnNames="id"></addForeignKeyConstraint>
+    <addForeignKeyConstraint baseTableName="DM_TF" baseColumnNames="field_id" constraintName="FK_TF_F" referencedTableName="DM_FIELD"
+                             referencedColumnNames="id"></addForeignKeyConstraint>
+
+
+  </changeSet>
+
+  <changeSet author="antonio" id="2">
+    <addColumn tableName="DM_TABLE">
+      <column name="mark_deleted" type="boolean" defaultValueBoolean="false"></column>
+    </addColumn>
+  </changeSet>
+
+
+  <changeSet author="antonio" id="3-grants">
+
+    <createTable tableName="DM_AUTHORITY">
+      <column name="id" type="bigint" >
+        <constraints primaryKey="true" nullable="false" />
+      </column>
+      <column name="auth_type" type="varchar(32)">
+        <constraints nullable="false" />
+      </column>
+      <column name="username" type="varchar(64)">
+        <constraints nullable="true" />
+      </column>
+      <column name="role" type="varchar(64)">
+        <constraints nullable="true" />
+      </column>
+    </createTable>
+
+    <createTable tableName="DM_GRANT">
+      <column name="id" type="bigint" >
+        <constraints primaryKey="true" nullable="false" />
+      </column>
+      <column name="priority" type="int" defaultValueNumeric="0">
+        <constraints nullable="false" />
+      </column>
+      <column name="grant_type" type="varchar(16)">
+        <constraints nullable="false" />
+      </column>
+      <column name="auth_id" type="bigint">
+        <constraints nullable="false" />
+      </column>
+    </createTable>
+
+
+    <createTable tableName="DM_TG">
+      <column name="tid" type="bigint" >
+        <constraints primaryKey="true" nullable="false" />
+      </column>
+      <column name="grant_id" type="bigint" >
+        <constraints primaryKey="true" nullable="false" />
+      </column>
+    </createTable>
+    <addUniqueConstraint tableName="DM_TG" columnNames="grant_id" />
+    <createTable tableName="DM_FG">
+      <column name="field_id" type="bigint" >
+        <constraints primaryKey="true" nullable="false" />
+      </column>
+      <column name="grant_id" type="bigint" >
+        <constraints primaryKey="true" nullable="false" />
+      </column>
+    </createTable>
+    <addUniqueConstraint tableName="DM_FG" columnNames="grant_id" />
+    <addForeignKeyConstraint baseTableName="DM_TG" baseColumnNames="grant_id" constraintName="FK_TABLE_GRANT_G" referencedTableName="DM_GRANT"
+                             referencedColumnNames="id"></addForeignKeyConstraint>
+    <addForeignKeyConstraint baseTableName="DM_TG" baseColumnNames="tid" constraintName="FK_GRANT_TABLE_T" referencedTableName="DM_TABLE"
+                             referencedColumnNames="id"></addForeignKeyConstraint>
+
+
+    <addForeignKeyConstraint baseTableName="DM_FG" baseColumnNames="grant_id" constraintName="FK_FIELD_GRANT_G" referencedTableName="DM_GRANT"
+                             referencedColumnNames="id"></addForeignKeyConstraint>
+    <addForeignKeyConstraint baseTableName="DM_FG" baseColumnNames="field_id" constraintName="FK_GRANT_FIELD_F" referencedTableName="DM_FIELD"
+                             referencedColumnNames="id"></addForeignKeyConstraint>
+
+
+    <addForeignKeyConstraint baseTableName="DM_GRANT" baseColumnNames="auth_id" constraintName="FK_GRANT_ROLE" referencedTableName="DM_AUTHORITY"
+                             referencedColumnNames="id"></addForeignKeyConstraint>
+
+    <insert tableName="DM_AUTHORITY">
+      <column name="id" valueNumeric="-1"></column>
+      <column name="auth_type" value="user" />
+      <column name="username" value="anonymous"></column>
+    </insert>
+  </changeSet>
+
+  <changeSet id="-100" author="antonio">
+    <comment>Mock table for numeric types</comment>
+    <createTable tableName="DM_NUMBERS">
+      <column name="a" type="bigint"></column>
+      <column name="b" type="blob"></column>
+      <column name="c" type="boolean"></column>
+      <column name="d" type="char"></column>
+      <column name="e" type="clob"></column>
+      <column name="f" type="currency"></column>
+      <column name="g" type="datetime"></column>
+      <column name="h" type="date"></column>
+      <column name="i" type="decimal"></column>
+      <column name="l" type="double"></column>
+      <column name="m" type="float"></column>
+      <column name="n" type="int"></column>
+<!--      <column name="o" type="mediumint"></column>-->
+      <column name="p" type="nchar"></column>
+<!--      <column name="q" type="nvarchar"></column>-->
+      <column name="r" type="number"></column>
+      <column name="s" type="smallint"></column>
+      <column name="t" type="time"></column>
+      <column name="u" type="timestamp"></column>
+      <column name="v" type="tinyint"></column>
+      <column name="w" type="uuid"></column>
+    </createTable>
+  </changeSet>
+
+
+</databaseChangeLog>

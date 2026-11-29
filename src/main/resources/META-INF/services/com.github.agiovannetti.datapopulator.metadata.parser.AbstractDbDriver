@@ -1,0 +1,5 @@
+com.github.agiovannetti.datapopulator.metadata.parser.PostgresqlDbDriver
+com.github.agiovannetti.datapopulator.metadata.parser.H2DbDriver
+com.github.agiovannetti.datapopulator.metadata.parser.H2DbDriver2
+com.github.agiovannetti.datapopulator.metadata.parser.OracleDbDriver
+com.github.agiovannetti.datapopulator.metadata.parser.mariadb.MariadbDriver
