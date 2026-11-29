@@ -10,23 +10,25 @@
 	<description>Utility to populate generic RDBMS and to export a subset of data with foreign keys</description>
 
 	<properties>
-		<maven.compiler.source>8</maven.compiler.source>
-		<maven.compiler.target>8</maven.compiler.target>
+		<maven.compiler.source>17</maven.compiler.source>
+		<maven.compiler.target>17</maven.compiler.target>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<java.version>8</java.version>
-		<commons-lang3.version>3.12.0</commons-lang3.version>
-		<commons-io.version>2.11.0</commons-io.version>
+		<java.version>17</java.version>
+		<commons-lang3.version>3.22.0</commons-lang3.version>
+		<commons-io.version>2.22.0</commons-io.version>
 		<commons-collections4.version>4.4</commons-collections4.version>
-		<mariadb_client.version>3.0.3</mariadb_client.version>
-		<postgres.version>42.3.2</postgres.version>
-		<oracle.version>19.14.0.0</oracle.version>
-		<sqlserver.version>10.2.0.jre11</sqlserver.version>
-		<h2.version>1.4.200</h2.version>
+		<mariadb_client.version>4.0.0</mariadb_client.version>
+		<postgres.version>42.7.15</postgres.version>
+		<oracle.version>23.26.4.0.0</oracle.version>
+		<sqlserver.version>13.6.3.jre8</sqlserver.version>
+		<h2gis.version>2.2.5</h2gis.version>
+<!--		<h2.version>2.5.252</h2.version>-->
 <!--		<h2.version>2.1.4.214</h2.version>-->
-		<liquibase.version>4.8.0</liquibase.version>
+<!--		<liquibase.version>4.8.0</liquibase.version>-->
+		<liquibase.version>5.0.4</liquibase.version>
 		<junit-jupiter.version>5.8.2</junit-jupiter.version>
-		<slf4j.version>1.7.36</slf4j.version>
-		<lombok.version>1.18.26</lombok.version>
+		<slf4j.version>2.0.20</slf4j.version>
+		<lombok.version>1.18.48</lombok.version>
 	</properties>
 	
 	<dependencies>
@@ -65,11 +67,17 @@
 		</dependency>
 
 		<dependency>
-			<groupId>com.h2database</groupId>
-			<artifactId>h2</artifactId>
-			<version>${h2.version}</version>
-			<scope>test</scope>
+			<groupId>org.orbisgis</groupId>
+			<artifactId>h2gis</artifactId>
+			<version>${h2gis.version}</version>
 		</dependency>
+
+<!--		<dependency>-->
+<!--			<groupId>com.h2database</groupId>-->
+<!--			<artifactId>h2</artifactId>-->
+<!--			<version>${h2.version}</version>-->
+<!--			<scope>test</scope>-->
+<!--		</dependency>-->
 
 		<dependency>
 			<groupId>org.postgresql</groupId>
@@ -87,7 +95,7 @@
 
 		<dependency>
 			<groupId>com.oracle.database.jdbc</groupId>
-			<artifactId>ojdbc10</artifactId>
+			<artifactId>ojdbc11</artifactId>
 			<version>${oracle.version}</version>
 			<scope>test</scope>
 		</dependency>

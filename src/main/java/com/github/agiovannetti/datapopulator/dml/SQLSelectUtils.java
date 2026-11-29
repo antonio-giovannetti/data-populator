@@ -23,13 +23,14 @@ public class SQLSelectUtils {
         return StringUtils.rightPad("", cols*2-1, "?,");
     }
 
-    public static int generateMaxValue(Connection connection, TableMetaData tableMetaData, ColumnMetaData columnMetaData, AbstractDbDriver dbDriver) throws SQLException {
+    /** MAX of the column, 0 when the table is empty. */
+    public static long generateMaxValue(Connection connection, TableMetaData tableMetaData, ColumnMetaData columnMetaData, AbstractDbDriver dbDriver) throws SQLException {
         StringBuilder sb = new StringBuilder();
         sb.append("SELECT MAX(").append(dbDriver.generateColumnSqlFragment(columnMetaData)).append(") FROM ")
                 .append(dbDriver.generateTableSqlFragment(tableMetaData.tInfo));
         ResultSet rs = connection.createStatement().executeQuery(sb.toString());
         rs.next();
-        int count = rs.getInt(1);
+        long count = rs.getLong(1);
         rs.close();
         return count;
     }
@@ -80,7 +81,7 @@ public class SQLSelectUtils {
     }
 
     public static boolean testExisting(Connection connection, TableMetaData tableMetaData, Map<ColumnMetaData, Object> values, AbstractDbDriver dbDriver)  throws SQLException{
-        if (values!=null) return false;
+        if (values==null || values.isEmpty()) return false;
         StringBuilder sb = new StringBuilder("SELECT * FROM ").append(dbDriver.generateTableSqlFragment(tableMetaData.tInfo)).append(" WHERE ");
         int i = 1;
         List<Object> _values = new ArrayList<>();

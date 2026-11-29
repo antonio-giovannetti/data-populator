@@ -35,7 +35,11 @@ public abstract class AbstractDbDriver {
     public Class toJavaType(ColumnMetaData columnMetaData){
         if (Types.NUMERIC==columnMetaData.getSqlType()) {
             // To store boolean in Oracle we use NUMERIC(1)
-            BigDecimal colSize = columnMetaData.getMetadataValue("COLUMN_SIZE", BigDecimal.class);
+            // Drivers store COLUMN_SIZE as Integer (H2, Postgres) or BigDecimal (Oracle): read as Number.
+            Number colSize = columnMetaData.getMetadataValue("COLUMN_SIZE", Number.class);
+            if (colSize == null) {
+                return TYPEMAPPER.typeToClass(columnMetaData);
+            }
             if (colSize.intValue()==1) {
                 return Boolean.class;
             }

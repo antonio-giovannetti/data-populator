@@ -9,7 +9,9 @@ import org.apache.commons.lang3.RandomUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.sql.*;
 import java.util.UUID;
@@ -48,9 +50,26 @@ public class RandomColumnFeeder extends AbstractColumnFeeder {
         this.options = options;
     }
 
+    /**
+     * Random value that fits NUMERIC(precision, scale) / DECIMAL(precision, scale):
+     * at most precision - scale integer digits and scale fraction digits.
+     */
+    public static BigDecimal randomDecimal(ColumnMetaData columnMetaData) {
+        Number precision = columnMetaData.getMetadataValue("COLUMN_SIZE", Number.class);
+        Number scale = columnMetaData.getMetadataValue("DECIMAL_DIGITS", Number.class);
+        int p = precision == null ? 10 : precision.intValue();
+        int s = scale == null ? 0 : Math.max(0, scale.intValue());
+        int intDigits = Math.max(0, Math.min(p - s, 15));
+        double bound = Math.pow(10, intDigits); // exclusive upper limit
+        return BigDecimal.valueOf(Math.random() * bound).setScale(s, RoundingMode.DOWN);
+    }
+
     public static Object random(ColumnMetaData columnMetaData, TableMetaData tableMetaData, AbstractDbDriver dbDriver) {
         int sqlType = columnMetaData.getSqlType();
         Class jType = dbDriver.toJavaType(columnMetaData);
+        if ((sqlType==Types.NUMERIC || sqlType==Types.DECIMAL) && Boolean.class!=jType) {
+            return randomDecimal(columnMetaData);
+        }
         if (Time.class== jType) {
             return new Time(randomLong(DATE_RANGE[0],DATE_RANGE[1]));
         }
@@ -90,10 +109,10 @@ public class RandomColumnFeeder extends AbstractColumnFeeder {
         if (byte[].class== jType || char[].class== jType) {
             return RandomStringUtils.random(1000).getBytes(StandardCharsets.UTF_8);
         }
-        logger.error("Generate-Unmanaged type {}, table {} ,column: {}",
+        // Unknown type (e.g. Types.OTHER = 1111 for geometry or vendor types): insert NULL.
+        logger.warn("Unmanaged type {}, inserting NULL for table {}, column: {}",
                 sqlType, tableMetaData.tInfo, columnMetaData.toString(true));
-        throw new RuntimeException(String.format("Generate-Unmanaged type for column %s, type: %s/%s",columnMetaData,sqlType,jType));
-
+        return null;
     }
 
 //    @Override

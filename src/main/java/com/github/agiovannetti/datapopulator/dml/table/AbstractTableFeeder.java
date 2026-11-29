@@ -123,6 +123,9 @@ public abstract class AbstractTableFeeder {
 
 
     protected void fillValue(int index, PreparedStatement statement, Object v, ColumnMetaData columnMetaData) throws SQLException {
+        // Applied here, not only in generateColumnValue, so values copied from parent rows
+        // (FK, PK, unique) also fit the target column.
+        v = autotrim(v, columnMetaData);
         if (v==null) {
             statement.setObject(index,null);
             return;
@@ -158,7 +161,8 @@ public abstract class AbstractTableFeeder {
     private Object autotrim(Object v ,ColumnMetaData columnMetaData) {
         if (v==null) return null;
         // TODO: complete implementation
-        if (v instanceof String) {
+        // maxLen <= 0 means the driver did not report a size (e.g. MariaDB), so nothing to trim to.
+        if (v instanceof String && columnMetaData.getMaxLen() > 0) {
             return StringUtils.substring(v.toString(),0,columnMetaData.getMaxLen());
         }
         return v;
@@ -192,8 +196,9 @@ public abstract class AbstractTableFeeder {
             for (UniqueConstraint uq: tableMetaData.uniqueConstraints) {
                 Map<ColumnMetaData, Object> subset = new HashMap<>();
                 for (ColumnMetaData cd :uq.columns) {
-                    Object v = values.get(cd);
-                    if (v==null) v = generateColumnValue(cd);
+                    // A column already present with null (e.g. a nullable self-FK left empty on purpose)
+                    // must stay null; only generate when the column was not set at all.
+                    Object v = values.containsKey(cd) ? values.get(cd) : generateColumnValue(cd);
                     subset.put(cd, v);
                 }
                 int i=0;
@@ -220,12 +225,51 @@ public abstract class AbstractTableFeeder {
         }
     }
 
+    /**
+     * Tables whose row insertion is currently in progress on this thread, outermost first.
+     * A table re-entered while still being inserted means its FK chain is circular and
+     * would recurse forever (its row cannot be written until its parents exist).
+     */
+    private static final ThreadLocal<Deque<String>> INSERTS_IN_PROGRESS = ThreadLocal.withInitial(ArrayDeque::new);
+
+    private static boolean isInProgress(TableMetaData table) {
+        return INSERTS_IN_PROGRESS.get().contains(table.tInfo.toString());
+    }
+
+    /** fkcol[1] is the column of the child (this) table, see DefaultFkFeeder.populateFkValue. */
+    private static boolean allFkColumnsNullable(FkMetaData fk) {
+        for (ColumnMetaData[] fkcol : fk.columnMetaData) {
+            if (!fkcol[1].isNullable()) return false;
+        }
+        return true;
+    }
+
     protected Map<ColumnMetaData, Object> doInsertRow(Connection connection) throws SQLException {
+        Deque<String> inProgress = INSERTS_IN_PROGRESS.get();
+        String key = tableMetaData.tInfo.toString();
+        if (inProgress.contains(key)) {
+            throw new RuntimeException("Circular foreign key chain: " + String.join(" -> ", inProgress) + " -> " + key
+                    + ". Make one FK nullable or pre-populate one of these tables.");
+        }
+        inProgress.addLast(key);
+        try {
+            return doInsertRowUnguarded(connection);
+        } finally {
+            inProgress.removeLast();
+        }
+    }
+
+    private Map<ColumnMetaData, Object> doInsertRowUnguarded(Connection connection) throws SQLException {
         Map<ColumnMetaData, Object> values = new HashMap<>();
         if (tableMetaData.fks !=null)
             for (FkMetaData child : tableMetaData.fks) {
 //                AbstractTableFeeder feeder = AbstractTableFeeder.findFeeder(feedOptions, child.parentTable,connection);
 //                feeder.feed();
+                if (isInProgress(child.parentTable) && allFkColumnsNullable(child)) {
+                    // Circular FK through nullable columns: leave them null instead of recursing.
+                    for (ColumnMetaData[] fkcol : child.columnMetaData) values.put(fkcol[1], null);
+                    continue;
+                }
                 IFkFeeder cf = ColumnFeederFactory.DEFAULT.findFKColumnFeeder(feedOptions, tableMetaData, child);
                 Map<ColumnMetaData, Object> v = cf.generateValues(connection,undo,dbDriver);
                 if (v==null) {

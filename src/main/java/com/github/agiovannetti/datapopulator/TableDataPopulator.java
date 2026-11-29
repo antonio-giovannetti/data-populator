@@ -1,9 +1,10 @@
 package com.github.agiovannetti.datapopulator;
 
+import com.github.agiovannetti.datapopulator.metadata.dto.FkMetaData;
+import com.github.agiovannetti.datapopulator.metadata.dto.TableMetaData;
 import com.github.agiovannetti.datapopulator.metadata.parser.AbstractDbDriver;
 import com.github.agiovannetti.datapopulator.metadata.parser.MetadataReader;
 import com.github.agiovannetti.datapopulator.misc.LogUtils;
-import org.apache.commons.lang3.math.NumberUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.event.Level;
@@ -14,6 +15,7 @@ import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.*;
 
 public class TableDataPopulator {
     public static final Logger logger = LoggerFactory.getLogger(TableDataPopulator.class);
@@ -69,10 +71,8 @@ public class TableDataPopulator {
 
     public void process(FeedOptions feedOptions)  {
 //        feedOptions.columnFeeders.values().forEach(cf -> cf.dbDriver(dbDriver));
-        // Populate first tables with fks
-        mdReader.getTableMap().values().stream().sorted((t1,t2) ->
-                NumberUtils.compare(t2.fks.size(), t1.fks.size())
-        ).forEach(t -> {
+        // Populate referenced (parent) tables before the tables that reference them
+        parentsFirst(mdReader.getTableMap().values()).forEach(t -> {
             try {
                 new TableProcessor(t).process(feedOptions, options.connection, undo, dbDriver);
             } catch (SQLException e) {
@@ -80,6 +80,47 @@ public class TableDataPopulator {
             }
         });
         System.out.printf("Undo statement:\n%s\n",undo.toString());
+    }
+
+    /**
+     * Orders tables so that every table comes after the tables its FKs reference.
+     * Self-references are ignored. Tables caught in an FK cycle are emitted in input order
+     * once no ready table remains; the cycle guard in AbstractTableFeeder handles them.
+     */
+    static List<TableMetaData> parentsFirst(Collection<TableMetaData> tables) {
+        Map<String, TableMetaData> remaining = new LinkedHashMap<>();
+        for (TableMetaData t : tables) remaining.put(t.tInfo.toString(), t);
+        Set<String> done = new HashSet<>();
+        List<TableMetaData> ordered = new ArrayList<>();
+        while (!remaining.isEmpty()) {
+            Iterator<TableMetaData> it = remaining.values().iterator();
+            TableMetaData next = null;
+            while (it.hasNext()) {
+                TableMetaData candidate = it.next();
+                if (parentsOf(candidate, remaining.keySet()).stream().allMatch(done::contains)) {
+                    next = candidate;
+                    break;
+                }
+            }
+            if (next == null) {
+                next = remaining.values().iterator().next();
+                logger.warn("Circular FK between tables, populating {} without its parents first", next.tInfo);
+            }
+            remaining.remove(next.tInfo.toString());
+            done.add(next.tInfo.toString());
+            ordered.add(next);
+        }
+        return ordered;
+    }
+
+    private static Set<String> parentsOf(TableMetaData t, Set<String> candidates) {
+        Set<String> parents = new HashSet<>();
+        if (t.fks == null) return parents;
+        for (FkMetaData fk : t.fks) {
+            String p = fk.parentTable.tInfo.toString();
+            if (!p.equals(t.tInfo.toString()) && candidates.contains(p)) parents.add(p);
+        }
+        return parents;
     }
 
 }
