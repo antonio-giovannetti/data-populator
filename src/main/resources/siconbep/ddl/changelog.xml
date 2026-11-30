@@ -1,0 +1,1034 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="antonio (generated)" id="ddl">
+        <createSequence sequenceName="HIBERNATE_SEQUENCE"/>
+        <createSequence sequenceName="SEQ_ABAC"/>
+        <createSequence sequenceName="SEQ_ATT_OR"/>
+        <createSequence sequenceName="SEQ_BENE"/>
+        <createSequence sequenceName="SEQ_CANONE"/>
+        <createSequence sequenceName="SEQ_CONCESSIONE"/>
+        <createSequence sequenceName="SEQ_DOCUMENTO"/>
+        <createSequence sequenceName="SEQ_INDIRIZZO"/>
+        <createSequence sequenceName="SEQ_LOCALIZZAZIONE"/>
+        <createSequence sequenceName="SEQ_RELDOCCONC"/>
+        <createSequence sequenceName="SEQ_RELSOGG"/>
+        <createSequence sequenceName="SEQ_RINNOVO"/>
+        <createSequence sequenceName="SEQ_SOGGETTO"/>
+        <createSequence sequenceName="SEQ_S_CLOB_TMP"/>
+        <createSequence sequenceName="SEQ_TERRITORIO"/>
+        <createSequence sequenceName="SEQ_UPDATE"/>
+
+        <createTable tableName="LOGGING_EVENT">
+            <column name="TIMESTMP" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FORMATTED_MESSAGE" type="LONGVARCHAR">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LOGGER_NAME" type="VARCHAR(256)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LEVEL_STRING" type="VARCHAR(256)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="THREAD_NAME" type="VARCHAR(256)"/>
+            <column name="REFERENCE_FLAG" type="SMALLINT"/>
+            <column name="ARG0" type="VARCHAR(256)"/>
+            <column name="ARG1" type="VARCHAR(256)"/>
+            <column name="ARG2" type="VARCHAR(256)"/>
+            <column name="ARG3" type="VARCHAR(256)"/>
+            <column name="CALLER_FILENAME" type="VARCHAR(256)"/>
+            <column name="CALLER_CLASS" type="VARCHAR(256)"/>
+            <column name="CALLER_METHOD" type="VARCHAR(256)"/>
+            <column name="CALLER_LINE" type="CHAR(4)"/>
+            <column  name="EVENT_ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_7"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="LOGGING_EVENT_EXCEPTION">
+            <column name="EVENT_ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_1"/>
+            </column>
+            <column name="I" type="SMALLINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_1"/>
+            </column>
+            <column name="TRACE_LINE" type="VARCHAR(256)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="LOGGING_EVENT_PROPERTY">
+            <column name="EVENT_ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_3"/>
+            </column>
+            <column name="MAPPED_KEY" type="VARCHAR(254)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_3"/>
+            </column>
+            <column name="MAPPED_VALUE" type="LONGVARCHAR"/>
+        </createTable>
+
+
+        <createTable tableName="S_ABAC">
+            <column name="ID" type="INT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_ABAC"/>
+            </column>
+            <column name="USER_ID" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="USER_DESC" type="VARCHAR(64)"/>
+            <column name="POLICY" type="CHAR(1)"/>
+            <column name="DEMANIO" remarks="Identificativo del demanio" type="VARCHAR(3)"/>
+            <column name="FK_AMMINISTRAZIONE" type="INT"/>
+            <column name="FK_TERRITORIO" type="INT"/>
+        </createTable>
+        <createTable remarks="Amministrazioni" tableName="S_AMMINISTRAZIONE">
+            <column name="ID" remarks="Chiave primaria" type="INT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_SID_AMMINISTRAZIONE"/>
+            </column>
+            <column name="TIPOLOGIA" remarks="Tipo amministrazione" type="VARCHAR(50)"/>
+            <column name="DENOMINAZIONE" type="VARCHAR(150)"/>
+            <column name="DENOMINAZIONE_ESTESA" type="VARCHAR(250)"/>
+            <column name="CODICE_FISCALE" type="VARCHAR(20)"/>
+            <column name="CODICE_UFFICIO" remarks="Codice ufficio SID" type="VARCHAR(10)"/>
+        </createTable>
+        <createTable tableName="S_ASYNC_PROCESS">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_ASYNC_PROCESS"/>
+            </column>
+            <column name="BUSINESS_KEY" type="VARCHAR(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DESCRIPTION" type="VARCHAR(255)"/>
+            <column name="OWNER" type="VARCHAR(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="WORK" name="STATUS" type="VARCHAR(4)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="START_DATE" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="END_DATE" type="TIMESTAMP"/>
+            <column name="DATA" type="blob"/>
+            <column defaultValue="GEN_REPORT" name="TIPO" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PROGRESS" remarks="Percentuale di completamento" type="SMALLINT"/>
+        </createTable>
+        <createTable tableName="S_BENE">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_BENE"/>
+            </column>
+            <column name="FK_CONCESSIONE" type="BIGINT"/>
+            <column name="DEMANIO" remarks="Identificativo del demanio" type="VARCHAR(3)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createTable tableName="S_BENE_AERONAUTICO">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_BENE_AERONAUTICO"/>
+            </column>
+            <column name="TIPO" remarks="Specifica del tipo del bene" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ESTENSIONE_KMQ" remarks="Estensione in KM quadrati" type="numeric(12, 2)"/>
+        </createTable>
+        <createTable tableName="S_BENE_ETERE">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_BENE_ETERE"/>
+            </column>
+        </createTable>
+        <createTable tableName="S_BENE_FERROVIARIO">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_BENE_FERROVIARIO"/>
+            </column>
+            <column name="TIPO" remarks="Specifica del tipo del bene" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createTable tableName="S_BENE_FORESTALE">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_BENE_FORESTALE"/>
+            </column>
+            <column name="TIPO" remarks="Specifica del tipo del bene" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="VINCOLO" remarks="Vincolo" type="VARCHAR(4)"/>
+            <column name="NATURA_GIURIDICA" remarks="Natura giuridica" type="VARCHAR(4)"/>
+            <column name="DENOMINAZIONE" remarks="Denominazione" type="VARCHAR(255)"/>
+            <column name="SUPERFICIE" remarks="Superficie in mq" type="INT"/>
+        </createTable>
+        <createTable tableName="S_BENE_IDRICO">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_BENE_IDRICO"/>
+            </column>
+            <column name="CATEGORIA_BENE" type="VARCHAR(10)"/>
+            <column name="SCOPO" type="VARCHAR(10)"/>
+            <column name="TIPOLOGIA_OCCUPAZIONE" type="VARCHAR(10)"/>
+        </createTable>
+        <createTable tableName="S_BENE_MARITTIMO">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_BENE_MARINO"/>
+            </column>
+            <column name="TIPO" remarks="Specifica del tipo del bene" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SUPERFICIE" remarks="Superficie del bene" type="numeric(12, 2)"/>
+            <column name="PROGRESSIVO" remarks="Opera insistente" type="VARCHAR(16)"/>
+            <column name="SUPERFICIE_RICHIESTA" remarks="Superficie richiesta del bene" type="numeric(12, 2)"/>
+            <column name="TIPOLOGIA_OPERA_CODICE" remarks="Tipologia opera" type="VARCHAR(2)"/>
+            <column name="OPERA_CODICE" type="VARCHAR(5)"/>
+            <column name="SCOPO" type="VARCHAR(5)"/>
+        </createTable>
+        <createTable tableName="S_BENE_MINERARIO">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_BENE_MINERARIO"/>
+            </column>
+            <column name="TIPO" remarks="Specifica del tipo del bene" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createTable tableName="S_BENE_STRADALE">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_BENE_STRADALE"/>
+            </column>
+            <column name="TIPO" remarks="Specifica del tipo del bene" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DESCRIZIONE" remarks="Descrizione del bene stradale, es. nome area di servizio" type="VARCHAR(255)"/>
+        </createTable>
+        <createTable remarks="Tabella blobs" tableName="S_BLOB">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_BLOB"/>
+            </column>
+            <column name="CONTENUTO" type="blob">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createTable remarks="Informazioni su canoni" tableName="S_CANONE">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CANONE"/>
+            </column>
+            <column name="CADENZA" remarks="Cadenza delle rate del canone di concessione" type="VARCHAR(3)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FK_BENE" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NOTE" remarks="Eventuali informazioni sui criteri per il calcolo del canone" type="VARCHAR(4000)"/>
+            <column name="IMPORTO" type="numeric(10, 2)"/>
+            <column name="ANNO_CALCOLO_CANONE" remarks="Anno di riferimento" type="INT"/>
+            <column name="DEMANIO" remarks="Identificativo del demanio" type="VARCHAR(3)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createTable tableName="S_CANONE_AER">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CANONE_AER"/>
+            </column>
+            <column name="IMPORTO_PRIMA_RATA" remarks="Importo prima rata" type="numeric(12, 2)"/>
+            <column name="IMPORTO_SECONDA_RATA" remarks="Importo seconda rata" type="numeric(12, 2)"/>
+            <column name="SALDO" remarks="Saldo" type="numeric(12, 2)"/>
+            <column name="WLU" remarks="WLU" type="numeric(12, 2)"/>
+        </createTable>
+        <createTable tableName="S_CANONE_ETE">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CANONE_ETE"/>
+            </column>
+            <column name="PERCENTUALE_FATTURATO" remarks="Per etere GECORA" type="numeric(12, 2)"/>
+            <column name="IMPORTO_MASSIMO_AMM" remarks="Importo GECORA" type="numeric(12, 2)"/>
+            <column name="IMPORTO_MORA" remarks="Importo mora" type="numeric(12, 2)"/>
+            <column name="IMPORTO_DIRITTI_AMMINISTRATIVI" remarks="Per etere SIGERS" type="numeric(12, 2)"/>
+            <column name="IMPORTO_CANONE_USO_FREQUENZE" remarks="Per etere SIGERS" type="numeric(12, 2)"/>
+            <column name="IMPORTO_RISORSE_NUMERICHE" remarks="Per etere SIGERS" type="numeric(12, 2)"/>
+            <column name="IMPORTO_CANONE_RISORSE_NUMERAZIONI" remarks="Per etere SIGERS" type="numeric(12, 2)"/>
+        </createTable>
+        <createTable tableName="S_CANONE_FRS">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CANONE_FRS"/>
+            </column>
+        </createTable>
+        <createTable tableName="S_CANONE_IDR">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CANONE_IDR"/>
+            </column>
+            <column name="IMPORTO_ANNO_RIVALUTATO" type="numeric(10, 2)"/>
+            <column name="IMPORTO_VERSATO" type="numeric(10, 2)"/>
+            <column name="IMPORTO_COMPONENTE_FISSA" type="numeric(10, 2)"/>
+            <column name="IMPORTO_COMPONENTE_VARIABILE" type="numeric(10, 2)"/>
+            <column name="POTENZA_NOMINALE_MEDIA" type="numeric(10, 2)"/>
+            <column name="PRODUZIONE_IMPIANTO" type="numeric(10, 2)"/>
+            <column name="PREZZO_ZONALE_ENERGIA_ELETTRICA" type="numeric(10, 2)"/>
+            <column name="RICAVI_REGOLAMENTATI" type="numeric(10, 2)"/>
+        </createTable>
+        <createTable tableName="S_CANONE_MAR">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CANONE_MAR"/>
+            </column>
+            <column name="TOTALE_RICHIESTO" type="numeric(10, 2)"/>
+            <column name="TOTALE_VERSATO" type="numeric(10, 2)"/>
+            <column name="ALIQUOTA_REGIONALE" remarks="Aliquota regionale" type="numeric(10, 2)"/>
+        </createTable>
+        <createTable tableName="S_CANONE_MIN">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CANONE_MIN"/>
+            </column>
+            <column name="CANONE_UNITARIO" remarks="Canone per unita di misura, specifica per demanio" type="numeric(10, 2)"/>
+            <column name="UNITA" remarks="Unita di misura del canone unitario, specifica per demanio" type="numeric(10, 2)"/>
+        </createTable>
+        <createTable tableName="S_CANONE_STR">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CANONE_STR"/>
+            </column>
+            <column name="IMPORTO_RICAVI_PEDAGGIO" remarks="Importo prima rata" type="numeric(12, 2)"/>
+        </createTable>
+        <createTable tableName="S_CLOB_TMP">
+            <column name="ID" type="INT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CLOB_TMP"/>
+            </column>
+            <column name="REGIONE" type="VARCHAR(30)"/>
+            <column name="CODICE" type="VARCHAR(10)"/>
+            <column name="CONTENUTO" type="clob"/>
+            <column name="CODICE2" type="VARCHAR(30)"/>
+        </createTable>
+        <createTable remarks="Tabella dei comuni" tableName="S_COMUNE">
+            <column name="COD_CATASTALE" remarks="Codice ISTAT (belfiore)" type="VARCHAR(4)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_COMUNE"/>
+            </column>
+            <column name="DESCRIZIONE" remarks="Descrizione" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PROVINCIA" remarks="Codice provincia" type="VARCHAR(2)"/>
+            <column name="COD_ISTAT" remarks="codice istat" type="VARCHAR(6)"/>
+        </createTable>
+        <createTable tableName="S_CONCESSIONE">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CONCESSIONE"/>
+            </column>
+            <column name="DEMANIO" remarks="Identificativo del demanio" type="VARCHAR(3)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="EXT_ID" type="VARCHAR(64)"/>
+            <column name="CODICE" remarks="Codice identificativo della concessione" type="VARCHAR(30)"/>
+            <column name="ASSEGNAZIONE" remarks="Diretta o gara" type="CHAR(1)"/>
+            <column name="DATA_SCADENZA" type="DATE"/>
+            <column name="DATA_RILASCIO" type="DATE"/>
+            <column name="FK_CONCESSIONE" type="BIGINT"/>
+            <column name="TIPO_CONCESSIONE" remarks="Tipo concessione" type="VARCHAR(5)"/>
+            <column name="FK_SNAPSHOT" remarks="Rifermento allo snapshot" type="SMALLINT"/>
+        </createTable>
+        <createTable tableName="S_CONCESSIONE_AERONAUTICA">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CONCESSIONE_AERONAUTICA"/>
+            </column>
+            <column name="ANNO_BASE" type="INT"/>
+            <column name="DURATA" type="INT"/>
+            <column name="STATO_ASSEGNAZIONE" type="VARCHAR(255)"/>
+            <column name="PROROGA_EX_LEGE" remarks="Estensione" type="INT"/>
+            <column name="COD_TIPO_GESTIONE" remarks="Tipo Gestione" type="VARCHAR(10)"/>
+        </createTable>
+        <createTable tableName="S_CONCESSIONE_ETERE">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CONCESSIONE_ETERE"/>
+            </column>
+            <column name="CARATTERE" type="VARCHAR(5)"/>
+            <column name="AMBITO" type="VARCHAR(3)"/>
+            <column name="TIPO" type="VARCHAR(3)"/>
+        </createTable>
+        <createTable tableName="S_CONCESSIONE_FORESTALE">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CONCESSIONE_FORESTALE"/>
+            </column>
+            <column name="TITOLO" remarks="Titolo (gratuito o oneroso)" type="VARCHAR(4)"/>
+        </createTable>
+        <createTable tableName="S_CONCESSIONE_IDRICO">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CONCESSIONE_IDRICO"/>
+            </column>
+        </createTable>
+        <createTable tableName="S_CONCESSIONE_MARITTIMA">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CONCESSIONE_MARINA"/>
+            </column>
+            <column name="FK_AMMINISTRAZIONE" type="BIGINT"/>
+            <column name="CATEGORIE_CODICE" remarks="Categoria del bene, vedi json SID: categorie_codice" type="VARCHAR(5)"/>
+            <column name="ID_SID" remarks="Colonna contenente gli id delle concessioni del json SID" type="INT"/>
+            <column name="STATO_CONCESSIONE" remarks="Stato della concessione" type="VARCHAR(5)"/>
+            <column name="USO_CODICE" remarks="Uso della concessione" type="VARCHAR(5)"/>
+        </createTable>
+        <createTable tableName="S_CONCESSIONE_MINERARIA">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CONCESSIONE_MINERARIA"/>
+            </column>
+            <column name="TIPOLOGIA_BENI" remarks="idrocarburi, risorse geotermiche" type="VARCHAR(3)"/>
+            <column name="SCOPO" remarks="produzione, ricerca" type="VARCHAR(3)"/>
+            <column name="STATO" remarks="ATTIVA,ISTRUTTORIA_IN_CORSO,SOSPESA" type="VARCHAR(4)"/>
+            <column name="DENOMINAZIONE" type="VARCHAR(64)"/>
+            <column name="ZONA" type="VARCHAR(64)"/>
+            <column name="DATA_SCADENZA_ANTICIPATA" type="DATE"/>
+            <column defaultValue="ICRG" name="TIPO" remarks="Idrocarburi e risorse geotermiche, Acque minerali e termali, Cave, torbiere e miniere" type="VARCHAR(4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FK_AMMINISTRAZIONE" type="BIGINT"/>
+        </createTable>
+        <createTable tableName="S_CONCESSIONE_STRADALE">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CONCESSIONE_AUTOSTRADALE"/>
+            </column>
+            <column defaultValue="MIT" name="GESTORE" remarks="Gestore:  ANAS, MIT o CAL" type="VARCHAR(5)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createTable tableName="S_CONC_TERR">
+            <column name="FK_CONCESSIONE" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CONC_TERR"/>
+            </column>
+            <column name="FK_TERRITORIO" type="INT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CONC_TERR"/>
+            </column>
+        </createTable>
+        <createTable remarks="Documento della concessione" tableName="S_DOCUMENTO">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_DOCUMENTO"/>
+            </column>
+            <column name="TIPO" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TITOLO" remarks="Titolo specificato dall'utente" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NOME_FILE" remarks="Nome del file" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="MIME" type="VARCHAR(100)"/>
+            <column name="FK_BLOB" type="BIGINT"/>
+            <column name="NR_PROTOCOLLO" type="VARCHAR(50)"/>
+            <column name="DATA_PROTOCOLLO" type="DATE"/>
+            <column name="DATA_RINNOVO" type="DATE"/>
+            <column name="ID_DOCUMENTALE" type="VARCHAR(64)"/>
+        </createTable>
+        <createTable remarks="Informazioni indirizzo" tableName="S_INDIRIZZO">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_INDIRIZZO"/>
+            </column>
+            <column name="TOPONIMO" remarks="Via/Piazza/...." type="VARCHAR(8)"/>
+            <column name="DESCRIZIONE" remarks="Descrizione" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FK_COMUNE" remarks="Riferimento al comune" type="VARCHAR(4)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createTable tableName="S_LABEL">
+            <column name="LABEL_KEY" type="VARCHAR(128)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_LABEL"/>
+            </column>
+            <column name="DOC" type="VARCHAR(128)"/>
+            <column name="IT" type="VARCHAR(700)"/>
+            <column name="EN" type="VARCHAR(700)"/>
+        </createTable>
+        <createTable tableName="S_LOCALIZZAZIONE">
+            <column name="ID" type="INT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_LOCALIZZAZIONE"/>
+            </column>
+            <column name="FK_CONCESSIONE" type="BIGINT"/>
+            <column name="FK_BENE" type="BIGINT"/>
+        </createTable>
+        <createTable tableName="S_MIN_ESTR">
+            <column name="FK_CONCESSIONE" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_MIN_ESTR"/>
+            </column>
+            <column name="TIPO" type="VARCHAR(1)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_MIN_ESTR"/>
+            </column>
+            <column name="MINERALE" type="VARCHAR(10)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_MIN_ESTR"/>
+            </column>
+        </createTable>
+        <createTable tableName="S_MIN_IMPIANTO">
+            <column name="DENOMINAZIONE" type="VARCHAR(64)"/>
+            <column name="SCOPO" type="VARCHAR(3)"/>
+        </createTable>
+        <createTable remarks="Relazioni tra documento e concessione" tableName="S_REL_DOC_CONC">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_REL_DOC_CONC"/>
+            </column>
+            <column name="FK_DOCUMENTO" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FK_CONCESSIONE" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DATA" remarks="Assume significato specifico in base alla colonna TIPO" type="DATE"/>
+            <column name="PROGRESSIVO" remarks="Progressivo del documento" type="SMALLINT"/>
+        </createTable>
+        <createTable remarks="Relazioni tra soggetto e concessionaria" tableName="S_REL_SOGG">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_REL_SOGG"/>
+            </column>
+            <column name="FK_SOGGETTO" type="BIGINT"/>
+            <column name="FK_CONCESSIONE" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TIPO" remarks="Tipo relazione: Proprietario, gestore, concedente" type="VARCHAR(5)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FK_AMMINISTRAZIONE" remarks="Nel caso il soggetto sia una PA" type="INT"/>
+        </createTable>
+        <createTable tableName="S_RICAVO_AEROPORTUALE">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_RICAVO_AEROPORTUALE"/>
+            </column>
+            <column name="FK_BENE_AERONAUTICO" type="BIGINT"/>
+            <column name="SISTEMA_TARIFFARIO" type="VARCHAR(255)"/>
+            <column name="RICAVO_AEROPORTUALE" type="numeric"/>
+            <column name="ANNO" type="INT"/>
+        </createTable>
+        <createTable remarks="Informazioni sul rinnovo della concessione" tableName="S_RINNOVO">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_RINNOVO"/>
+            </column>
+            <column name="FK_DOCUMENTO" type="BIGINT"/>
+            <column name="FK_CONCESSIONE" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DATA_SCADENZA" type="DATE"/>
+            <column name="DATA_RILASCIO" type="DATE"/>
+        </createTable>
+        <createTable tableName="S_SETTING">
+            <column name="ID" type="VARCHAR(80)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_SETTING"/>
+            </column>
+            <column name="V" type="VARCHAR(128)"/>
+            <column name="LV" type="clob"/>
+            <column name="TYPE" type="VARCHAR(5)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DOC" type="VARCHAR(128)"/>
+            <column defaultValueBoolean="true" name="CUSTOMIZABLE" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="MULTIVALUE_SEPARATOR" type="CHAR(1)"/>
+            <column name="ENUM_VALUES" type="VARCHAR(4000)"/>
+            <column defaultValue="SICAMN" name="RUOLO" remarks="Ruolo abilitato alla modifica" type="VARCHAR(8)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PUB" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createTable tableName="S_SNAPSHOT">
+            <column name="ID" type="SMALLINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_SNAPSHOT"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="START_DATE" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="END_DATE" type="TIMESTAMP"/>
+            <column name="DEMANI" type="VARCHAR(128)"/>
+            <column name="STATO" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createTable remarks="Generico soggetto che fa parte del dominio di siconbep" tableName="S_SOGGETTO">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_SOGGETTO"/>
+            </column>
+            <column name="RAGIONE_SOCIALE" remarks="Ragione sociale" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TIPO" remarks="Tipo del soggetto" type="VARCHAR(2)"/>
+            <column name="CF" remarks="Codice fiscale" type="VARCHAR(16)"/>
+            <column name="PIVA" remarks="Partita IVA" type="VARCHAR(16)"/>
+            <column name="NOME" remarks="Nome soggetto" type="VARCHAR(100)"/>
+            <column name="FK_INDIRIZZO" type="BIGINT"/>
+            <column name="FONTE" type="VARCHAR2(32)"/>
+        </createTable>
+        <createTable tableName="S_STR_ATT_OR">
+            <column name="FK_CONCESSIONE" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TIPO" type="VARCHAR(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ATTIVITA" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ID" type="INT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_STR_ATT_OR"/>
+            </column>
+        </createTable>
+        <createTable tableName="S_STR_VOL_TRAFFICO">
+            <column name="ANNO" type="INT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_STR_VOL_TRAFFICO"/>
+            </column>
+            <column name="FK_CONCESSIONE" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_STR_VOL_TRAFFICO"/>
+            </column>
+            <column name="KM_LEGGERI" type="INT"/>
+            <column name="KM_PESANTI" type="INT"/>
+        </createTable>
+        <createTable tableName="S_TERRITORIO">
+            <column name="ID" type="INT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_TERRITORIO"/>
+            </column>
+            <column name="TIPO" type="VARCHAR(30)"/>
+            <column name="DESCRIZIONE" type="VARCHAR(64)"/>
+            <column name="CODICE" type="VARCHAR(10)"/>
+        </createTable>
+        <createIndex associatedWith="" indexName="FK_ABAC_AMM_INDEX_9" tableName="S_ABAC">
+            <column name="FK_AMMINISTRAZIONE"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="FK_ABAC_TERR_INDEX_9" tableName="S_ABAC">
+            <column name="FK_TERRITORIO"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="FK_B_LOCALIZZ_INDEX_5" tableName="S_LOCALIZZAZIONE">
+            <column name="FK_BENE"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="FK_CONC_PARENT_INDEX_3" tableName="S_CONCESSIONE">
+            <column name="FK_CONCESSIONE"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="FK_CONC_SNAP_INDEX_3" tableName="S_CONCESSIONE">
+            <column name="FK_SNAPSHOT"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="FK_C_LOCALIZZ_INDEX_B" tableName="S_LOCALIZZAZIONE">
+            <column name="FK_CONCESSIONE"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="FK_SOGG_AMM_INDEX_4" tableName="S_REL_SOGG">
+            <column name="FK_AMMINISTRAZIONE"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="FK_TERR_CONC_INDEX_5" tableName="S_CONC_TERR">
+            <column name="FK_CONCESSIONE"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="IDX_BENE_CONC" tableName="S_BENE">
+            <column name="FK_CONCESSIONE"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="IDX_BENE_DEMANIO" tableName="S_BENE">
+            <column name="DEMANIO"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="IDX_CANONE_BENE" tableName="S_CANONE">
+            <column name="FK_BENE"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="IDX_CONCESSIONE_RINNOVO" tableName="S_RINNOVO">
+            <column name="FK_CONCESSIONE"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="IDX_CONC_MAR_AMM" tableName="S_CONCESSIONE_MARITTIMA">
+            <column name="FK_AMMINISTRAZIONE"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="IDX_DOC_BLOB" tableName="S_DOCUMENTO">
+            <column name="FK_BLOB"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="IDX_INDIR_COMUNE" tableName="S_INDIRIZZO">
+            <column name="FK_COMUNE"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="IDX_MIN_ESTR_CONC" tableName="S_MIN_ESTR">
+            <column name="FK_CONCESSIONE"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="IDX_REL_DOC_CONC" tableName="S_REL_DOC_CONC">
+            <column name="FK_CONCESSIONE"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="IDX_REL_DOC_DOC" tableName="S_REL_DOC_CONC">
+            <column name="FK_DOCUMENTO"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="IDX_REL_SOGG_CONC" tableName="S_REL_SOGG">
+            <column name="FK_CONCESSIONE"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="IDX_REL_SOGG_CONC_TIPO" tableName="S_REL_SOGG">
+            <column name="FK_CONCESSIONE"/>
+            <column name="TIPO"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="IDX_REL_SOGG_SOGG" tableName="S_REL_SOGG">
+            <column name="FK_SOGGETTO"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="IDX_RIC_AER_BENE" tableName="S_RICAVO_AEROPORTUALE">
+            <column name="FK_BENE_AERONAUTICO"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="IDX_RINN_DOC" tableName="S_RINNOVO">
+            <column name="FK_DOCUMENTO"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="IDX_SOGG_IND" tableName="S_SOGGETTO">
+            <column name="FK_INDIRIZZO"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="IDX_STR_ATT_CONC" tableName="S_STR_ATT_OR">
+            <column name="FK_CONCESSIONE"/>
+        </createIndex>
+
+        <createIndex associatedWith="" indexName="IDX_VOL_TRAFF_CONC" tableName="S_STR_VOL_TRAFFICO">
+            <column name="FK_CONCESSIONE"/>
+        </createIndex>
+        <createIndex associatedWith="" indexName="S_CONC_TERR_INDEX_5" tableName="S_CONC_TERR">
+            <column name="FK_TERRITORIO"/>
+        </createIndex>
+        <addForeignKeyConstraint baseColumnNames="FK_AMMINISTRAZIONE" baseTableName="S_ABAC" constraintName="FK_ABAC_AMM" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_AMMINISTRAZIONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_TERRITORIO" baseTableName="S_ABAC" constraintName="FK_ABAC_TERR" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_TERRITORIO" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_CONCESSIONE" baseTableName="S_BENE" constraintName="FK_BENE_CONC" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CONCESSIONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_BENE_AERONAUTICO" constraintName="FK_B_AER" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_BENE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_BENE_ETERE" constraintName="FK_B_ETE" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_BENE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_BENE_FERROVIARIO" constraintName="FK_B_FER" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_BENE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_BENE_FORESTALE" constraintName="FK_B_FOR" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_BENE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_BENE_IDRICO" constraintName="FK_B_IDR" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_BENE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_BENE" baseTableName="S_LOCALIZZAZIONE" constraintName="FK_B_LOCALIZZ" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_BENE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_BENE_MARITTIMO" constraintName="FK_B_MAR" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_BENE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_BENE_MINERARIO" constraintName="FK_B_MIN" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_BENE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_BENE_STRADALE" constraintName="FK_B_STRA" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_BENE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_CANONE_AER" constraintName="FK_CAN_AER" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CANONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_BENE" baseTableName="S_CANONE" constraintName="FK_CAN_BENE" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_BENE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_CANONE_ETE" constraintName="FK_CAN_ETE" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CANONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_CANONE_FRS" constraintName="FK_CAN_FRS" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CANONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_CANONE_IDR" constraintName="FK_CAN_IDR" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CANONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_CANONE_MAR" constraintName="FK_CAN_MAR" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CANONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_CANONE_MIN" constraintName="FK_CAN_MIN" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CANONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_CANONE_STR" constraintName="FK_CAN_STR" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CANONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_AMMINISTRAZIONE" baseTableName="S_CONCESSIONE_MARITTIMA" constraintName="FK_CONC_AMM" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_AMMINISTRAZIONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_CONCESSIONE" baseTableName="S_CONCESSIONE" constraintName="FK_CONC_PARENT" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CONCESSIONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_SNAPSHOT" baseTableName="S_CONCESSIONE" constraintName="FK_CONC_SNAP" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_SNAPSHOT" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_CONCESSIONE" baseTableName="S_LOCALIZZAZIONE" constraintName="FK_C_LOCALIZZ" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CONCESSIONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_CONCESSIONE" baseTableName="S_MIN_ESTR" constraintName="FK_C_MINERALI" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CONCESSIONE_MINERARIA" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_CONCESSIONE" baseTableName="S_STR_ATT_OR" constraintName="FK_C_STR_ATT_OR" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CONCESSIONE_STRADALE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_CONCESSIONE" baseTableName="S_STR_VOL_TRAFFICO" constraintName="FK_C_VOL_TRAFF" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CONCESSIONE_STRADALE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_BLOB" baseTableName="S_DOCUMENTO" constraintName="FK_DOC_LOB" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_BLOB" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_COMUNE" baseTableName="S_INDIRIZZO" constraintName="FK_IND_CITTA" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="COD_CATASTALE" referencedTableName="S_COMUNE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_CONCESSIONE" baseTableName="S_REL_DOC_CONC" constraintName="FK_RDC_CONC" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CONCESSIONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_DOCUMENTO" baseTableName="S_REL_DOC_CONC" constraintName="FK_RDC_DOC" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_DOCUMENTO" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_CONCESSIONE" baseTableName="S_RINNOVO" constraintName="FK_RINN_CONC" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CONCESSIONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_DOCUMENTO" baseTableName="S_RINNOVO" constraintName="FK_RINN_DOC" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_DOCUMENTO" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_CONCESSIONE" baseTableName="S_REL_SOGG" constraintName="FK_RS_CONC" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CONCESSIONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_SOGGETTO" baseTableName="S_REL_SOGG" constraintName="FK_RS_SOGG" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_SOGGETTO" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_AMMINISTRAZIONE" baseTableName="S_REL_SOGG" constraintName="FK_SOGG_AMM" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_AMMINISTRAZIONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_INDIRIZZO" baseTableName="S_SOGGETTO" constraintName="FK_SOGG_IND" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_INDIRIZZO" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_CONCESSIONE" baseTableName="S_CONC_TERR" constraintName="FK_TERR_CONC" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CONCESSIONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="FK_TERRITORIO" baseTableName="S_CONC_TERR" constraintName="S_CONC_TERR" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_TERRITORIO" validate="true"/>
+        </changeSet>
+		<changeSet author="antonio" id="gis" dbms="h2">
+	        <addColumn tableName="s_territorio">
+	            <column name="area" type="geometry" />
+	        </addColumn>
+	        <addColumn tableName="s_localizzazione">
+	            <column name="punto" type="geometry"  />
+	            <column name="area" type="geometry"  />
+	        </addColumn>
+			
+			<sql>
+				CREATE ALIAS IF NOT EXISTS H2GIS_SPATIAL FOR "org.h2gis.functions.factory.H2GISFunctions.load";
+				CALL H2GIS_SPATIAL();
+				CREATE SPATIAL INDEX idx_s_localizzazione_a ON s_localizzazione(area);
+				CREATE SPATIAL INDEX idx_s_localizzazione_p ON s_localizzazione(punto);
+				CREATE SPATIAL INDEX idx_s_terr_a ON S_TERRITORIO(AREA);
+			</sql>
+	        <createView fullDefinition="false" viewName="V_CONCESSIONE_TERRITORIO">SELECT
+				    "L"."FK_CONCESSIONE" AS "FK_CONCESSIONE",
+				    "L"."FK_BENE" AS "FK_BENE",
+				    "T"."ID" AS "FK_TERRITORIO"
+				FROM "PUBLIC"."S_LOCALIZZAZIONE" "L"
+				INNER JOIN "PUBLIC"."S_TERRITORIO" "T"
+				    ON 1=1
+				WHERE (("L"."PUNTO" &amp;&amp; GEOMETRY X'002000000300000f1100000001000000054126666000000000415022dc00000000413f6ee000000000415022dc00000000413f6ee0000000004156bc500000000041266660000000004156bc50000000004126666000000000415022dc00000000')
+				    OR ("L"."AREA" &amp;&amp; GEOMETRY X'002000000300000f1100000001000000054126666000000000415022dc00000000413f6ee000000000415022dc00000000413f6ee0000000004156bc500000000041266660000000004156bc50000000004126666000000000415022dc00000000'))
+				    AND "PUBLIC"."ST_INTERSECTS"("L"."PUNTO", "T"."AREA")</createView>
+    	</changeSet>
+
+        <changeSet id="unique_index_s_rel_sogg" author="antonio" dbms="oracle">
+            <sql>CREATE UNIQUE INDEX UQ_S_REL_SOGG_CONC_TIPO_COAL
+                ON S_REL_SOGG (FK_CONCESSIONE, TIPO, COALESCE(FK_SOGGETTO, FK_AMMINISTRAZIONE, -1));</sql>
+        </changeSet>
+
+		<changeSet author="antonio" id="gis" dbms="oracle">
+	          <addColumn tableName="s_territorio">
+	            <column name="area" type="mdsys.sdo_geometry" />
+	        </addColumn>
+	        <addColumn tableName="s_localizzazione">
+	            <column name="punto" type="mdsys.sdo_geometry" />
+	            <column name="area" type="mdsys.sdo_geometry" />
+	        </addColumn>
+        <sql>
+            -- Indicizzazione territorio italiano
+            INSERT INTO USER_SDO_GEOM_METADATA (TABLE_NAME, COLUMN_NAME, DIMINFO, SRID)
+            VALUES (
+                       'S_LOCALIZZAZIONE',
+                       'PUNTO',
+                       SDO_DIM_ARRAY(
+                               SDO_DIM_ELEMENT('X', 6, 19, 0.005),   -- Longitude min/max for Italy
+                               SDO_DIM_ELEMENT('Y', 35, 47, 0.005)   -- Latitude min/max for Italy
+                       ),
+                       4326
+                   );
+            CREATE INDEX idx_s_localizzazione_p ON s_localizzazione(punto) INDEXTYPE IS MDSYS.SPATIAL_INDEX;
+
+
+
+
+            -- Indicizzazione territorio italiano
+            INSERT INTO USER_SDO_GEOM_METADATA (TABLE_NAME, COLUMN_NAME, DIMINFO, SRID)
+            VALUES (
+                       'S_LOCALIZZAZIONE',
+                       'AREA',
+                       SDO_DIM_ARRAY(
+                               SDO_DIM_ELEMENT('X', 6, 19, 0.005),
+                               SDO_DIM_ELEMENT('Y', 35, 47, 0.005)
+                       ),
+                       4326
+                   );
+
+            CREATE INDEX idx_s_localizzazione_a ON s_localizzazione(AREA) INDEXTYPE IS MDSYS.SPATIAL_INDEX;
+
+
+            INSERT INTO USER_SDO_GEOM_METADATA (TABLE_NAME, COLUMN_NAME, DIMINFO, SRID)
+            VALUES (
+                       's_territorio',
+                       'area',
+                       SDO_DIM_ARRAY(
+                               SDO_DIM_ELEMENT('X', 6, 19, 0.005),   -- Longitude min/max for Italy
+                               SDO_DIM_ELEMENT('Y', 35, 47, 0.005)   -- Latitude min/max for Italy
+                       ),
+                       4326
+                   );
+            CREATE INDEX idx_s_terr_a ON s_territorio(area) INDEXTYPE IS MDSYS.SPATIAL_INDEX;
+
+
+            CREATE OR REPLACE FORCE EDITIONABLE VIEW "V_CONCESSIONE_TERRITORIO" ("FK_CONCESSIONE", "FK_BENE", "FK_TERRITORIO") AS
+            SELECT L.fk_concessione AS fk_concessione, L.fk_bene AS fk_bene,
+                   T.id AS fk_territorio
+            FROM s_localizzazione L, s_territorio T
+            WHERE SDO_ANYINTERACT(L.punto, T.area) = 'TRUE';
+            CREATE OR REPLACE TRIGGER trg_no_delete_v_concessione
+                INSTEAD OF DELETE ON v_concessione_territorio
+                FOR EACH ROW
+            BEGIN
+                -- This section is intentionally left blank to prevent the delete.
+                -- You could also raise an application error here to inform the user.
+                -- RAISE_APPLICATION_ERROR(-20001, 'Delete operations are not allowed on this view.');
+                NULL;
+            END;
+        </sql>	                
+	    </changeSet>
+
+    <changeSet id="asso_loc_territorio" author="antonio">
+        <addColumn tableName="s_localizzazione">
+            <column name="fk_territorio" type="int"  />
+        </addColumn>
+        <addForeignKeyConstraint baseColumnNames="fk_territorio" baseTableName="s_localizzazione" constraintName="fk_loc_terr" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_TERRITORIO" validate="true"/>
+        <addColumn tableName="s_territorio">
+            <column name="fk_parent" type="int"  />
+        </addColumn>
+        <addForeignKeyConstraint baseColumnNames="fk_parent" baseTableName="s_territorio" constraintName="fk_terr_self" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_TERRITORIO" validate="true"/>
+    </changeSet>
+    <changeSet id="asso_loc_territorio_update_view" author="antonio" dbms="h2">
+        <sql>
+            drop view V_CONCESSIONE_TERRITORIO;
+
+            CREATE VIEW v_concessione_territorio
+            AS
+            with recursive terr_assoc (
+                                       fk_concessione,
+                                       fk_bene,
+                                       fk_territorio_diretto,
+                                       fk_territorio,
+                                       livello
+                ) as (
+                -- start: territorio diretto
+                select
+                    l.fk_concessione,
+                    l.fk_bene,
+                    l.fk_territorio,
+                    l.fk_territorio,
+                    0
+                from s_localizzazione l WHERE l.fk_territorio IS NOT null
+                union all
+                -- risalita tramite fk_parent
+                select
+                    ta.fk_concessione,
+                    ta.fk_bene,
+                    ta.fk_territorio_diretto,
+                    t.fk_parent,
+                    ta.livello + 1
+                from terr_assoc ta
+                         join s_territorio t
+                              on t.id = ta.fk_territorio
+                where t.fk_parent is not null
+            )
+            select distinct
+                fk_concessione,
+                fk_bene,
+                fk_territorio
+            from terr_assoc
+            union all
+            SELECT L.fk_concessione AS fk_concessione, L.fk_bene AS fk_bene,
+                   T.id AS fk_territorio
+            FROM s_localizzazione L, s_territorio T
+            WHERE ((L.PUNTO &amp;&amp; ST_MakeEnvelope(6.6, 36.5, 18.8, 47.1, 4326) OR
+                    L.AREA &amp;&amp; ST_MakeEnvelope(6.6, 36.5, 18.8, 47.1, 4326)))
+              AND "PUBLIC"."ST_INTERSECTS"("L"."PUNTO", "T"."AREA")
+            ;
+
+        </sql>
+    </changeSet>
+
+
+    <changeSet id="asso_loc_territorio_update_view" author="antonio" dbms="oracle">
+        <sql>
+        drop view V_CONCESSIONE_TERRITORIO;
+CREATE  VIEW V_CONCESSIONE_TERRITORIO as
+SELECT L.fk_concessione AS fk_concessione, L.fk_bene AS fk_bene,
+        T.id AS fk_territorio
+        FROM s_localizzazione L, s_territorio T
+        WHERE SDO_ANYINTERACT(L.punto, T.area) = 'TRUE'
+        union
+    select distinct
+    l.fk_concessione,
+    L.fk_bene AS fk_bene,
+    t.id as fk_territorio
+from s_localizzazione l,
+     s_territorio t
+connect by prior t.fk_parent = t.id
+       and prior l.fk_territorio = l.fk_territorio
+start with t.id = l.fk_territorio;        </sql>
+    </changeSet>
+
+
+
+    <changeSet id="denominazione_bene" author="antonio">
+        <addColumn tableName="s_bene">
+            <column name="denominazione" type="VARCHAR2(256)" />
+        </addColumn>
+    </changeSet>
+    <changeSet id="drop_mineraale_tipo" author="antonio">
+        <dropColumn tableName="s_concessione_mineraria">
+            <column name="tipo" />
+        </dropColumn>
+    </changeSet>
+    <changeSet id="subconc_aeronautico" author="antonio">
+        <addUniqueConstraint columnNames="demanio,EXT_ID,fk_concessione" constraintName="conc_uniq_dem_extid" tableName="s_concessione"/>
+        <modifyDataType tableName="s_concessione"
+                        columnName="EXT_ID"
+                        newDataType="VARCHAR(255)"/>
+        <modifyDataType tableName="s_concessione_aeronautica"
+                        columnName="stato_assegnazione"
+                        newDataType="VARCHAR2(16)"/>
+        <addColumn tableName="s_concessione_aeronautica">
+            <column name="TIPO_SUB" type="VARCHAR2(5)" remarks="Tipo della subconcessione aeronautica, aviation o not aviation" />
+            <column name="DESTINAZIONE_USO" type="VARCHAR2(10)" remarks="Destinazione d'uso della subconcessione aeronautica" />
+        </addColumn>
+        <addColumn tableName="s_bene_aeronautico">
+            <column name="TIPOLOGIA_BENE_SUB" type="VARCHAR2(16)" remarks="Tipo della bene in subconcessione" />
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="cap_comuni" author="antonio">
+        <createTable tableName="S_CAP_ISTAT">
+            <column name="CAP" type="varchar2(5)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ISTAT" type="varchar2(6)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="S_CAP_ISTAT" columnNames="CAP, ISTAT" constraintName="cap_istat_uniq"/>
+    </changeSet>
+
+    <changeSet id="conc_amm" author="antonio">
+        <createTable tableName="S_CONC_AMM">
+            <column name="FK_CONCESSIONE" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FK_AMMINISTRAZIONE" type="int">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="S_CONC_AMM" columnNames="fk_amministrazione, fk_concessione" constraintName="conc_amm_uniq"/>
+        <addPrimaryKey tableName="s_conc_amm" columnNames="fk_concessione,fk_amministrazione" />
+        <addForeignKeyConstraint baseTableName="S_CONC_AMM" baseColumnNames="fk_amministrazione" constraintName="fk_ca_amm"
+                                 referencedTableName="s_amministrazione"
+                                 referencedColumnNames="id" />
+        <addForeignKeyConstraint baseTableName="S_CONC_AMM" baseColumnNames="fk_concessione" constraintName="fk_ca_conc"
+                                 referencedTableName="s_concessione"
+                                 referencedColumnNames="id" />
+        <dropColumn tableName="s_concessione_marittima" columnName="fk_amministrazione" />
+	</changeSet>
+
+    <changeSet id="economici" author="antonio">
+        <createTable tableName="S_ECONOMICI">
+            <column name="FK_CONCESSIONE" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ANNO" type="int" >
+                <constraints nullable="false"/>
+            </column>
+            <column name="INVESTIMENTI" type="numeric(10, 2)" />
+            <column name="RICAVI" type="numeric(10, 2)" />
+        </createTable>
+        <addPrimaryKey tableName="s_economici" columnNames="fk_concessione,anno" />
+        <addForeignKeyConstraint baseTableName="S_ECONOMICI" baseColumnNames="fk_concessione" constraintName="fk_economici_conc"
+                                 referencedTableName="s_concessione"
+                                 referencedColumnNames="id" />
+
+    </changeSet>
+
+    <changeSet id="culturale1" author="antonio">
+        <createTable tableName="S_CONCESSIONE_CULTURALE">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CONCESSIONE_CULTURALE"/>
+            </column>
+            <column name="TITOLO" remarks="Titolo (gratuito o oneroso)" type="VARCHAR(4)"/>
+        </createTable>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_CONCESSIONE_CULTURALE" constraintName="FK_CONC_CONC_CULTURALE" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="s_concessione" validate="true"/>
+        <createTable tableName="S_BENE_CULTURALE">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_BENE_CULTURALE"/>
+            </column>
+            <column name="TIPO" remarks="Specifica del tipo del bene" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="VINCOLO" remarks="Vincolo" type="VARCHAR(4)"/>
+            <column name="NATURA_GIURIDICA" remarks="Natura giuridica" type="VARCHAR(4)"/>
+            <column name="DENOMINAZIONE" remarks="Denominazione" type="VARCHAR(255)"/>
+            <column name="SUPERFICIE" remarks="Superficie in mq" type="INT"/>
+        </createTable>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_BENE_CULTURALE" constraintName="FK_B_CUL" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_BENE" validate="true"/>
+        <createTable tableName="S_CANONE_CUL">
+            <column name="ID" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_S_CANONE_CUL"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="S_CANONE_CUL" constraintName="FK_CAN_CUL" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CANONE" validate="true"/>
+
+    </changeSet>
+
+    <changeSet id="canone_etere" author="antonio">
+        <renameColumn tableName="s_canone_ete" oldColumnName="IMPORTO_RISORSE_NUMERICHE" newColumnName="IMPORTO_PONTI_COLLEGAMENTO"/>
+        <addColumn tableName="s_canone_ete">
+            <column name="fatturato_ap" type="BIGINT" />
+        </addColumn>
+    </changeSet>
+    <changeSet id="fk_mancanti" author="antonio">
+        <dropTable tableName="s_min_impianto"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="s_concessione_etere" constraintName="FK_C_ETE_C" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CONCESSIONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="s_concessione_idrico" constraintName="FK_C_IDR_C" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CONCESSIONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="s_concessione_aeronautica" constraintName="FK_C_AER_C" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CONCESSIONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="s_concessione_forestale" constraintName="FK_C_FRS_C" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CONCESSIONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="s_concessione_marittima" constraintName="FK_C_MAR_C" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CONCESSIONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="s_concessione_mineraria" constraintName="FK_C_MIN_C" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CONCESSIONE" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="s_concessione_stradale" constraintName="FK_C_STR_C" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_CONCESSIONE" validate="true"/>
+
+
+        <sql>
+            DELETE FROM S_RICAVO_AEROPORTUALE sra
+            WHERE sra.FK_BENE_AERONAUTICO NOT IN (
+                SELECT id FROM S_BENE_AERONAUTICO sba
+            );
+        </sql>
+
+        <addForeignKeyConstraint baseColumnNames="fk_bene_aeronautico" baseTableName="s_ricavo_aeroportuale" constraintName="FK_RICAVO_AERO_BENE" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="S_BENE_AERONAUTICO" validate="true"/>
+
+    </changeSet>
+
+    <changeSet id="conc_uniq_dem_extid_fk_snapshot" author="antonio">
+        <dropUniqueConstraint constraintName="conc_uniq_dem_extid" tableName="s_concessione"/>
+        <addUniqueConstraint columnNames="demanio,EXT_ID,fk_concessione,fk_snapshot"
+                             constraintName="conc_uniq_dem_extid"
+                             tableName="s_concessione"/>
+    </changeSet>
+
+
+
+</databaseChangeLog>

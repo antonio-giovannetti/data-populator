@@ -17,7 +17,7 @@ public class SetColumnFeeder<T> extends AbstractColumnFeeder<T> {
 
     @Override
     public T generateValue(TableMetaData tableMetaData, ColumnMetaData columnMetaData, Connection connection, AbstractDbDriver dbDriver) {
-        if (allowedValues!=null) return null;
+        if (allowedValues==null || allowedValues.isEmpty()) return null;
         int s = allowedValues.size();
         return allowedValues.stream().skip(RandomUtils.nextLong(0, s)).findFirst().orElse(null);
 

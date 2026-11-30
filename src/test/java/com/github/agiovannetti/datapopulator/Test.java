@@ -2,16 +2,21 @@ package com.github.agiovannetti.datapopulator;
 
 
 import com.github.agiovannetti.datapopulator.dml.column.AbstractColumnFeeder;
+import com.github.agiovannetti.datapopulator.dml.column.ColumnMatcher;
+import com.github.agiovannetti.datapopulator.dml.column.RandomColumnFeeder;
+import com.github.agiovannetti.datapopulator.dml.column.SetColumnFeeder;
 import com.github.agiovannetti.datapopulator.metadata.dto.ColumnMetaData;
 import com.github.agiovannetti.datapopulator.metadata.dto.TableMetaData;
 import com.github.agiovannetti.datapopulator.metadata.parser.AbstractDbDriver;
 import com.github.agiovannetti.datapopulator.metadata.parser.MetadataReader;
 import com.github.agiovannetti.datapopulator.utils.IncludeExportTable;
 import com.github.agiovannetti.datapopulator.utils.TableMetaHolder;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.collections4.SetUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.junit.jupiter.api.BeforeAll;
 
-
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.ObjectInputStream;
 import java.math.BigDecimal;
@@ -196,22 +201,23 @@ public class Test {
     public void populate1() throws Exception{
         Connection conn = h2Connection();
         LiquibaseMockDatabaseCreator cr = new LiquibaseMockDatabaseCreator(conn);
-        cr.ddl("bbranquinho/changelog.xml");
+//        cr.ddl("bbranquinho/changelog.xml");
+        cr.ddl(new File("src/main/resources/siconbep/lb-h2.xml"));
 //        cr.ddl("immorerira/changelog.xml");
         DbOptions op = DbOptions.Builder.instance(conn)
 //                       .setTableNamePattern("DM_NUMBERS")
 //               .setCatalogPattern("")
                 .setExcludeTableNamePattern("databasechangelog.*")
-//               .setSchemaPattern("BBRANQUINHO")
+               .setSchemaPattern("PUBLIC")
 
                 .build();
         FeedOptions fo = FeedOptions.Builder.newInstance()
-//                .registerColumnFeeder(new ColumnMatcher() {
-//                    @Override
-//                    public int matches(TableMetaData tableMetaData, ColumnMetaData columnMetaData) {
-//                        return ColumnMatcher.super.matches(tableMetaData, columnMetaData);
-//                    }
-//                }, null)
+                .registerColumnFeeder(new ColumnMatcher() {
+                    @Override
+                    public int matches(TableMetaData tableMetaData, ColumnMetaData columnMetaData) {
+                        return columnMetaData.getColumnName().equalsIgnoreCase("DEMANIO") ? 1 : 0;
+                    }
+                }, new SetColumnFeeder<Object>(SetUtils.hashSet("AER","MAR", "ETE", "FRS") ))
                 .defaultRowsToCreate(5)
 //               .setRowNumberStrategy(new RangeRowStrategy(1,10))
                 .simulate(false)
