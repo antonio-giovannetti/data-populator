@@ -38,6 +38,7 @@ class CommonPkGeneratorTest {
             statement.execute("CREATE TABLE KEYS (A VARCHAR(1), B VARCHAR(1), PRIMARY KEY (A, B))");
             for (char c : "0123456789abcdef".toCharArray()) {
                 statement.execute("INSERT INTO KEYS VALUES ('" + c + "', 'x')");
+                if (c != 'f') statement.execute("INSERT INTO KEYS VALUES ('" + c + "', 'y')");
             }
             ColumnMetaData a = column("A", Types.VARCHAR, 1);
             ColumnMetaData b = column("B", Types.VARCHAR, 1);
@@ -47,7 +48,7 @@ class CommonPkGeneratorTest {
                     .generate(options(FeedOptions.PK_GENERATION_STRATEGY.AUTOINCREMENT), fixed);
 
             assertEquals(Set.of(a), generated.keySet());
-            assertEquals(1, ((String) generated.get(a)).length());
+            assertEquals("f", generated.get(a));
             Map<ColumnMetaData, Object> complete = new HashMap<>(fixed);
             complete.putAll(generated);
             assertFalse(SQLSelectUtils.testExisting(connection, table, complete, new H2DbDriver()));
@@ -66,6 +67,35 @@ class CommonPkGeneratorTest {
                     .generate(options(FeedOptions.PK_GENERATION_STRATEGY.POLLING));
             assertEquals(Boolean.TRUE, generated.get(a));
             assertEquals(Boolean.TRUE, generated.get(b));
+        }
+    }
+
+    @Test
+    void autoincrementCombinesMaxIntegerWithGeneratedString() throws Exception {
+        try (Connection connection = DriverManager.getConnection("jdbc:h2:mem:pk_mixed");
+             Statement statement = connection.createStatement()) {
+            statement.execute("CREATE TABLE KEYS (A VARCHAR(1), B INTEGER, PRIMARY KEY (A, B))");
+            for (char c : "0123456789abcdef".toCharArray()) {
+                statement.execute("INSERT INTO KEYS VALUES ('" + c + "', 5)");
+            }
+            ColumnMetaData a = column("A", Types.VARCHAR, 1);
+            ColumnMetaData b = column("B", Types.INTEGER, 10);
+            TableMetaData table = table(a, b);
+            Map<ColumnMetaData, Object> generated = new CommonPkGenerator(connection, table, Collections.emptySet(), new H2DbDriver())
+                    .generate(options(FeedOptions.PK_GENERATION_STRATEGY.AUTOINCREMENT));
+            assertEquals(6, generated.get(b));
+            assertEquals(1, ((String) generated.get(a)).length());
+            assertFalse(SQLSelectUtils.testExisting(connection, table, generated, new H2DbDriver()));
+        }
+    }
+
+    @Test
+    void allFixedKeyValuesRequireNoGeneration() throws Exception {
+        try (Connection connection = DriverManager.getConnection("jdbc:h2:mem:pk_all_fixed")) {
+            ColumnMetaData a = column("A", Types.VARCHAR, 1);
+            ColumnMetaData b = column("B", Types.VARCHAR, 1);
+            CommonPkGenerator generator = new CommonPkGenerator(connection, table(a, b), Set.of(a, b), new H2DbDriver());
+            assertTrue(generator.generate(options(FeedOptions.PK_GENERATION_STRATEGY.AUTOINCREMENT)).isEmpty());
         }
     }
 
