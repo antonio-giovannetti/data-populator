@@ -15,9 +15,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Supplier;
 
 public class CommonPkGenerator implements IPkGenerator{
+    private static final int MAX_POLL_ATTEMPTS = 1000;
     private final Connection connection;
     private final TableMetaData tableMetaData;
     private final Set<ColumnMetaData> ignore;
@@ -31,10 +31,10 @@ public class CommonPkGenerator implements IPkGenerator{
     }
     /**
      * Integer keys: max + 1 (1 when the table is empty).
-     * String keys: UUID (truncated to the column length), re-drawn until unused.
-     * Other types: random value, re-drawn until unused.
+     * String keys: UUID (truncated to the column length).
+     * Other types: random values.
      */
-    private Map<ColumnMetaData, Object> generateAutoincrement() throws SQLException {
+    private Map<ColumnMetaData, Object> generateAutoincrement(Map<ColumnMetaData, Object> fixedValues) throws SQLException {
         Map<ColumnMetaData, Object> out = new HashMap<>();
         for (ColumnMetaData cd : tableMetaData.pks){
             if (ignore.contains(cd)) continue;
@@ -46,13 +46,9 @@ public class CommonPkGenerator implements IPkGenerator{
                             tableMetaData.tInfo, cd.getColumnName(), next, limit));
                 }
                 out.put(cd, toIntegerType(cd.getSqlType(), next));
-            } else if (isStringKey(cd)) {
-                out.put(cd, doGeneratePolling(cd, () -> randomUuid(cd)));
-            } else {
-                out.put(cd, doGeneratePolling(cd));
             }
         }
-        return out;
+        return doGeneratePolling(fixedValues, out, true);
     }
 
     private static boolean isIntegerKey(ColumnMetaData cd) {
@@ -105,30 +101,55 @@ public class CommonPkGenerator implements IPkGenerator{
         return maxLen > 0 && maxLen < uuid.length() ? uuid.substring(0, maxLen) : uuid;
     }
 
-    private Object doGeneratePolling(ColumnMetaData columnMetaData) throws SQLException {
-        return doGeneratePolling(columnMetaData, () -> RandomColumnFeeder.random(columnMetaData, tableMetaData, dbDriver));
-    }
-
-    private Object doGeneratePolling(ColumnMetaData columnMetaData, Supplier<Object> generator) throws SQLException {
-        Object o;
-        do {
-            o = generator.get();
-        } while (SQLSelectUtils.testExisting(connection, tableMetaData, Collections.singletonMap(columnMetaData, o), dbDriver));
-        return o;
-    }
-
-    private Map<ColumnMetaData, Object> generatePolling() throws SQLException{
-        Map<ColumnMetaData, Object> out = new HashMap<>();
-        for (ColumnMetaData cd : tableMetaData.pks){
-            if (ignore.contains(cd)) continue;
-            out.put(cd, doGeneratePolling(cd));
+    private Map<ColumnMetaData, Object> doGeneratePolling(Map<ColumnMetaData, Object> fixedValues,
+                                                          Map<ColumnMetaData, Object> generated,
+                                                          boolean autoincrement) throws SQLException {
+        Map<ColumnMetaData, Object> key = new HashMap<>();
+        for (ColumnMetaData cd : tableMetaData.pks) {
+            if (ignore.contains(cd)) {
+                if (!fixedValues.containsKey(cd) || fixedValues.get(cd) == null) {
+                    throw new IllegalArgumentException("Missing primary key value for " + tableMetaData.tInfo + "." + cd.getColumnName());
+                }
+                key.put(cd, fixedValues.get(cd));
+            }
         }
-        return out;
+        for (int attempt = 0; attempt < MAX_POLL_ATTEMPTS; attempt++) {
+            for (ColumnMetaData cd : tableMetaData.pks) {
+                if (ignore.contains(cd) || (autoincrement && isIntegerKey(cd))) continue;
+                Object value = autoincrement && isStringKey(cd)
+                        ? randomUuid(cd) : RandomColumnFeeder.random(cd, tableMetaData, dbDriver);
+                if (value == null) {
+                    throw new IllegalStateException("Unable to generate primary key value for " + tableMetaData.tInfo + "." + cd.getColumnName());
+                }
+                generated.put(cd, value);
+            }
+            key.putAll(generated);
+            if (!SQLSelectUtils.testExisting(connection, tableMetaData, key, dbDriver)) return generated;
+        }
+        throw new IllegalStateException("Unable to generate an unused primary key for " + tableMetaData.tInfo
+                + " after " + MAX_POLL_ATTEMPTS + " attempts");
     }
 
     public Map<ColumnMetaData, Object> generate(FeedOptions feedOptions) throws SQLException {
-        if (FeedOptions.PK_GENERATION_STRATEGY.AUTOINCREMENT.equals(feedOptions.pkGenerationStrategy)) return  generateAutoincrement();
-        if (FeedOptions.PK_GENERATION_STRATEGY.POLLING.equals(feedOptions.pkGenerationStrategy)) return  generatePolling();
+        return generate(feedOptions, Collections.emptyMap());
+    }
+
+    /**
+     * Generates missing primary key values, checking them together with already supplied values.
+     * Values for ignored primary key columns must be supplied in {@code fixedValues}.
+     */
+    public Map<ColumnMetaData, Object> generate(FeedOptions feedOptions, Map<ColumnMetaData, Object> fixedValues) throws SQLException {
+        if (FeedOptions.PK_GENERATION_STRATEGY.IDENTITY.equals(feedOptions.pkGenerationStrategy)) return null;
+        boolean hasGeneratedColumn = false;
+        for (ColumnMetaData cd : tableMetaData.pks) {
+            if (!ignore.contains(cd)) {
+                hasGeneratedColumn = true;
+                break;
+            }
+        }
+        if (!hasGeneratedColumn) return new HashMap<>();
+        if (FeedOptions.PK_GENERATION_STRATEGY.AUTOINCREMENT.equals(feedOptions.pkGenerationStrategy)) return generateAutoincrement(fixedValues);
+        if (FeedOptions.PK_GENERATION_STRATEGY.POLLING.equals(feedOptions.pkGenerationStrategy)) return doGeneratePolling(fixedValues, new HashMap<>(), false);
         return null;
     }
 }

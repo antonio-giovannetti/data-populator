@@ -278,7 +278,7 @@ public abstract class AbstractTableFeeder {
                     values.putAll(v);
                 }
             }
-        Map<ColumnMetaData, Object> pks = new CommonPkGenerator(connection, tableMetaData, values.keySet(), dbDriver).generate(feedOptions);
+        Map<ColumnMetaData, Object> pks = new CommonPkGenerator(connection, tableMetaData, values.keySet(), dbDriver).generate(feedOptions, values);
         if (pks!=null) values.putAll(pks);
         processUniques(values);
         Set<ColumnMetaData> exclude = new HashSet<>();

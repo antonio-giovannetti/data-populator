@@ -98,6 +98,7 @@ public class SQLSelectUtils {
             for (Object o : _values) {
                 st.setObject(i++, o);
             }
+            System.out.printf("=================test existing: Executing query: %s%n", sb);
             ResultSet rs = st.executeQuery();
             boolean o = rs.next();
             rs.close();

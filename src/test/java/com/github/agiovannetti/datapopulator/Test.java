@@ -205,7 +205,7 @@ public class Test {
     @org.junit.jupiter.api.Test
     public void populate1() throws Exception{
         Connection conn = h2Connection();
-        createDb(conn);
+//        createDb(conn);
         DbOptions op = DbOptions.Builder.instance(conn)
 //                       .setTableNamePattern("DM_NUMBERS")
 //               .setCatalogPattern("")
