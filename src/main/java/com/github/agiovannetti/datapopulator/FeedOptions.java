@@ -50,13 +50,13 @@ public class FeedOptions {
 
     public static class Builder {
         public Map<TableMatcher, CommonPkGenerator> pkGenerators = new HashMap<>();
-        private PK_GENERATION_STRATEGY pkGenerationStrategy=PK_GENERATION_STRATEGY.IDENTITY;
-        private boolean simulate = true;
+        private PK_GENERATION_STRATEGY pkGenerationStrategy=PK_GENERATION_STRATEGY.AUTOINCREMENT;
+        private boolean simulate = false;
         private List<IFkFeeder> fkFeeders;
         private Map<ColumnMatcher, AbstractColumnFeeder> columnFeeders = new HashMap<>();
         private List<AbstractTableFeeder> tableHandlers;
         private Map<Pattern, Integer> rowNumberStrategies;
-        private int rowsToCreate = 1;
+        private int rowsToCreate = 5;
         private FkStrategy fkStrategy = FkStrategy.USE_EXISTING_ELSE_INSERT;
         private Builder(){}
         public static Builder newInstance() {return new Builder();}

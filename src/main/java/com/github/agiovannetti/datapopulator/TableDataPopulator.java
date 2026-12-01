@@ -5,12 +5,16 @@ import com.github.agiovannetti.datapopulator.metadata.dto.TableMetaData;
 import com.github.agiovannetti.datapopulator.metadata.parser.AbstractDbDriver;
 import com.github.agiovannetti.datapopulator.metadata.parser.MetadataReader;
 import com.github.agiovannetti.datapopulator.misc.LogUtils;
+import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.event.Level;
 
+import java.io.File;
+import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
@@ -69,6 +73,18 @@ public class TableDataPopulator {
         process(fo);
     }
 
+    private Optional<File> processUndo() {
+        try {
+            File tmp = File.createTempFile("dp_undo", ".sql");
+            FileUtils.write(tmp, undo.toString(), StandardCharsets.UTF_8);
+            return Optional.of(tmp);
+        } catch (IOException e) {
+            System.out.printf("Undo statement:\n%s\n",undo.toString());
+//            throw new RuntimeException(e);
+            return Optional.empty();
+        }
+    }
+
     public void process(FeedOptions feedOptions)  {
 //        feedOptions.columnFeeders.values().forEach(cf -> cf.dbDriver(dbDriver));
         // Populate referenced (parent) tables before the tables that reference them
@@ -79,7 +95,9 @@ public class TableDataPopulator {
                 e.printStackTrace();
             }
         });
-        System.out.printf("Undo statement:\n%s\n",undo.toString());
+        processUndo().ifPresent( f -> {
+            System.out.printf("Undo file created: %s\n", f.getAbsolutePath());
+        });
     }
 
     /**

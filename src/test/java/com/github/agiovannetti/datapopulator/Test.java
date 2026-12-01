@@ -1,10 +1,7 @@
 package com.github.agiovannetti.datapopulator;
 
 
-import com.github.agiovannetti.datapopulator.dml.column.AbstractColumnFeeder;
-import com.github.agiovannetti.datapopulator.dml.column.ColumnMatcher;
-import com.github.agiovannetti.datapopulator.dml.column.RandomColumnFeeder;
-import com.github.agiovannetti.datapopulator.dml.column.SetColumnFeeder;
+import com.github.agiovannetti.datapopulator.dml.column.*;
 import com.github.agiovannetti.datapopulator.metadata.dto.ColumnMetaData;
 import com.github.agiovannetti.datapopulator.metadata.dto.TableMetaData;
 import com.github.agiovannetti.datapopulator.metadata.parser.AbstractDbDriver;
@@ -196,14 +193,19 @@ public class Test {
        conn.rollback();
    }
 
+   private void createDb(Connection conn) {
+       LiquibaseMockDatabaseCreator cr = new LiquibaseMockDatabaseCreator(conn);
+//        cr.ddl("bbranquinho/changelog.xml");
+       cr.ddl(new File("src/main/resources/siconbep/lb-h2.xml"));
+//        cr.ddl("immorerira/changelog.xml");
+
+   }
+
 
     @org.junit.jupiter.api.Test
     public void populate1() throws Exception{
         Connection conn = h2Connection();
-        LiquibaseMockDatabaseCreator cr = new LiquibaseMockDatabaseCreator(conn);
-//        cr.ddl("bbranquinho/changelog.xml");
-        cr.ddl(new File("src/main/resources/siconbep/lb-h2.xml"));
-//        cr.ddl("immorerira/changelog.xml");
+        createDb(conn);
         DbOptions op = DbOptions.Builder.instance(conn)
 //                       .setTableNamePattern("DM_NUMBERS")
 //               .setCatalogPattern("")
@@ -211,17 +213,23 @@ public class Test {
                .setSchemaPattern("PUBLIC")
 
                 .build();
+
+        ColumnMatcher cm0 =
+                (tableMetaData, columnMetaData) ->
+                        columnMetaData.getColumnName().equalsIgnoreCase("DEMANIO") ? 1 : 0;
+        AbstractColumnFeeder<String> scf0 = new SetColumnFeeder<>(SetUtils.hashSet("AER","MAR", "ETE", "FRS"));
+
+        ColumnMatcher cm1 =
+                (tableMetaData, columnMetaData) ->
+                        tableMetaData.tInfo.tableName.equalsIgnoreCase("S_CANONE") &&
+                        columnMetaData.getColumnName().equalsIgnoreCase("IMPORTO") ? 1 : 0;
+
+        AbstractColumnFeeder<Double> scf1 = new RangeColumnFeeder<>(Double.class, 20d, 30d);
+
         FeedOptions fo = FeedOptions.Builder.newInstance()
-                .registerColumnFeeder(new ColumnMatcher() {
-                    @Override
-                    public int matches(TableMetaData tableMetaData, ColumnMetaData columnMetaData) {
-                        return columnMetaData.getColumnName().equalsIgnoreCase("DEMANIO") ? 1 : 0;
-                    }
-                }, new SetColumnFeeder<Object>(SetUtils.hashSet("AER","MAR", "ETE", "FRS") ))
-                .defaultRowsToCreate(5)
+//                .registerColumnFeeder(cm0, scf0)
+                .registerColumnFeeder(cm1, scf1)
 //               .setRowNumberStrategy(new RangeRowStrategy(1,10))
-                .simulate(false)
-                .defaultPkGenerationStrategy(FeedOptions.PK_GENERATION_STRATEGY.AUTOINCREMENT)
                 .build();
         new TableDataPopulator(op).process(fo);
 //        conn.rollback();
