@@ -36,7 +36,7 @@ public class Test {
     }
 
     protected Connection oracleConnection(String url, String username, String password) throws  Exception {
-        Class.forName("oracle.jdbc.OracleDriver");
+        Class cl = Class.forName("oracle.jdbc.OracleDriver");
 //        String connection = "jdbc:oracle:thin:@//localhost:21521/XE";
         url = ObjectUtils.defaultIfNull(url,properties.getProperty("url"));
         username = ObjectUtils.defaultIfNull(username,properties.getProperty("username"));
@@ -252,19 +252,21 @@ public class Test {
     @org.junit.jupiter.api.Test
     public void populate1() throws Exception{
         loadMainLoggingConfig();
-        Connection conn = h2Connection();
-        createDb(conn);
+//        Connection conn = h2Connection();
+        Connection conn = oracleConnection();
+//        createDb(conn);
         DbOptions op = DbOptions.Builder.instance(conn)
 //                       .setTableNamePattern("DM_NUMBERS")
 //               .setCatalogPattern("")
-                .setExcludeTableNamePattern("databasechangelog.*")
-               .setSchemaPattern("PUBLIC")
+                .setExcludeTableNamePattern("^(databasechangelog.*|HTE_.*)$")
+//               .setSchemaPattern("PUBLIC")
+               .setSchemaPattern("SICONBEP2")
 
                 .build();
 
 
         FeedOptions.Builder fob = FeedOptions.Builder.newInstance();
-        customColumnFeeders(fob);
+//        customColumnFeeders(fob);
         FeedOptions fo = fob.build();
         new TableDataPopulator(op).process(fo);
 //        conn.rollback();

@@ -225,15 +225,22 @@ public class MetadataReader {
 
         Stream.Builder<FkMetaData> b = Stream.builder();
 //        if (true) return b.build();
+        // Read all raw FK rows and close rsFk BEFORE recursing into other tables:
+        // the recursion issues more metadata calls on the same connection, which
+        // invalidates the open ResultSet (ORA-17027 on Oracle).
+        List<FkMetaData.FkInfoRaw> rawFks = new ArrayList<>();
         while (rsFk.next()) {
             LogUtils.printResultsetCurrentRow(Level.TRACE, logger,"FKS for table "+tInfo.toString(), rsFk);
-            FkMetaData.FkInfoRaw fkRawInfo = null;
             try {
-                fkRawInfo = dbDriver.parseFkResultset(rsFk);
+                rawFks.add(dbDriver.parseFkResultset(rsFk));
             } catch (Exception e) {
                 LogUtils.printResultsetCurrentRow(Level.ERROR, logger,"Error on dbdriver "+dbDriver, rsFk);
                 throw e;
             }
+        }
+        rsFk.close();
+
+        for (FkMetaData.FkInfoRaw fkRawInfo : rawFks) {
             String fkname = fkRawInfo.fkname;
             String fkcolname = fkRawInfo.fkcolname;
             String pkcolname = fkRawInfo.pkcolname;
@@ -297,7 +304,6 @@ public class MetadataReader {
         }
 
 
-        rsFk.close();
         return b.build();
     }
 

@@ -37,6 +37,14 @@ public class TableMetaHolder {
             }
         }
 
+        public TableMetaData getTableMeta() {
+            return tableMeta;
+        }
+
+        public boolean isGenerated() {
+            return generated;
+        }
+
         public void addIds(Collection<Object> ids) {
             if (ids==null) return;
             for (Object id: ids) {

@@ -21,6 +21,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.*;
 
 public abstract class AbstractTableFeeder {
@@ -122,12 +123,26 @@ public abstract class AbstractTableFeeder {
     }
 
 
+    /**
+     * Binds NULL. For user-defined STRUCT columns (e.g. Oracle MDSYS.SDO_GEOMETRY) the driver
+     * needs the type name, otherwise setObject(null) is sent as CHAR and the insert fails (ORA-00932).
+     */
+    private static void setNullValue(int index, PreparedStatement statement, ColumnMetaData columnMetaData) throws SQLException {
+        int type = columnMetaData.getSqlType();
+        String typeName = columnMetaData.getMetadataValue("TYPE_NAME", String.class);
+        if (type == Types.STRUCT && typeName != null && !typeName.isEmpty()) {
+            statement.setNull(index, type, typeName);
+        } else {
+            statement.setObject(index, null);
+        }
+    }
+
     protected void fillValue(int index, PreparedStatement statement, Object v, ColumnMetaData columnMetaData) throws SQLException {
         // Applied here, not only in generateColumnValue, so values copied from parent rows
         // (FK, PK, unique) also fit the target column.
         v = autotrim(v, columnMetaData);
         if (v==null) {
-            statement.setObject(index,null);
+            setNullValue(index, statement, columnMetaData);
             return;
         }
         int type = columnMetaData.getSqlType();

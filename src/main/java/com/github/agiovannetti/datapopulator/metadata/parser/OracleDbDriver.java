@@ -35,7 +35,9 @@ public class OracleDbDriver extends AbstractDbDriver {
         columnMetaData.setMaxLen(rsColumns.getInt("COLUMN_SIZE"));
         columnMetaData.setNullable(rsColumns.getBoolean("NULLABLE"));
         columnMetaData.setAutoIncrement(rsColumns.getBoolean("IS_AUTOINCREMENT"));
-        columnMetaData.setDefaultValue(rsColumns.getObject("COLUMN_DEF"));
+        // COLUMN_DEF is an Oracle LONG: it can be read only once per row, and it was
+        // already read by AbstractDbDriver.parseColumnResultset, so reuse that value.
+        columnMetaData.setDefaultValue(columnMetaData.getMetadataValue("COLUMN_DEF", Object.class));
         columnMetaData.setPk(false);
     }
 
