@@ -19,6 +19,8 @@ import java.io.ObjectInputStream;
 import java.math.BigDecimal;
 import java.sql.*;
 import java.util.*;
+import java.util.logging.LogManager;
+import java.util.regex.Pattern;
 
 /**
 * Created by antonio on 07/07/17.
@@ -202,10 +204,56 @@ public class Test {
    }
 
 
+    /**
+     * java.util.logging does not pick up logging.properties from the classpath automatically,
+     * so load the main one explicitly (same relative-path convention as createDb()).
+     */
+    private static void loadMainLoggingConfig() throws Exception {
+        try (FileInputStream fis = new FileInputStream("src/test/resources/logging.properties")) {
+            LogManager.getLogManager().readConfiguration(fis);
+        }
+    }
+
+
+    private void customColumnFeeders(FeedOptions.Builder fob) {
+        ColumnMatcher cm0 =
+                (tableMetaData, columnMetaData) ->
+                        columnMetaData.getColumnName().equalsIgnoreCase("DEMANIO") ? 1 : 0;
+        AbstractColumnFeeder<String> scf0 = new SetColumnFeeder<>(SetUtils.hashSet("AER","MAR", "ETE", "FRS"));
+        Pattern pa0 = Pattern.compile("^.*importo.*",Pattern.CASE_INSENSITIVE);
+        ColumnMatcher cm1 =
+                (tableMetaData, columnMetaData) ->
+//                        tableMetaData.tInfo.tableName.equalsIgnoreCase("S_CANONE") &&
+                            pa0.matcher(columnMetaData.getColumnName()).matches() ? 1 : 0;
+        AbstractColumnFeeder<BigDecimal> scf1 = new RangeColumnFeeder<>(BigDecimal.class,  BigDecimal.valueOf(20d), BigDecimal.valueOf(300d));
+
+        Pattern am = Pattern.compile("^anno.*",Pattern.CASE_INSENSITIVE);
+        ColumnMatcher cm2 =
+                (tableMetaData, columnMetaData) ->
+                        am.matcher(columnMetaData.getColumnName()).matches() ? 1 : 0;
+        AbstractColumnFeeder<Integer> scf2 = new RangeColumnFeeder<>(Integer.class, 2020, 2027);
+
+
+
+        ColumnMatcher cm5 =
+                (tableMetaData, columnMetaData) ->
+                        columnMetaData.getColumnName().equalsIgnoreCase("NOME") ? 1 : 0;
+        AbstractColumnFeeder<String> scf5 = new SetColumnFeeder<>(SetUtils.hashSet("Mario","Giovanni", "Maria"));
+
+
+        fob
+                .registerColumnFeeder(cm0, scf0)
+                .registerColumnFeeder(cm1, scf1)
+                .registerColumnFeeder(cm2, scf2)
+                .registerColumnFeeder(cm5, scf5)
+        ;
+    }
+
     @org.junit.jupiter.api.Test
     public void populate1() throws Exception{
+        loadMainLoggingConfig();
         Connection conn = h2Connection();
-//        createDb(conn);
+        createDb(conn);
         DbOptions op = DbOptions.Builder.instance(conn)
 //                       .setTableNamePattern("DM_NUMBERS")
 //               .setCatalogPattern("")
@@ -214,23 +262,10 @@ public class Test {
 
                 .build();
 
-        ColumnMatcher cm0 =
-                (tableMetaData, columnMetaData) ->
-                        columnMetaData.getColumnName().equalsIgnoreCase("DEMANIO") ? 1 : 0;
-        AbstractColumnFeeder<String> scf0 = new SetColumnFeeder<>(SetUtils.hashSet("AER","MAR", "ETE", "FRS"));
 
-        ColumnMatcher cm1 =
-                (tableMetaData, columnMetaData) ->
-                        tableMetaData.tInfo.tableName.equalsIgnoreCase("S_CANONE") &&
-                        columnMetaData.getColumnName().equalsIgnoreCase("IMPORTO") ? 1 : 0;
-
-        AbstractColumnFeeder<Double> scf1 = new RangeColumnFeeder<>(Double.class, 20d, 30d);
-
-        FeedOptions fo = FeedOptions.Builder.newInstance()
-//                .registerColumnFeeder(cm0, scf0)
-                .registerColumnFeeder(cm1, scf1)
-//               .setRowNumberStrategy(new RangeRowStrategy(1,10))
-                .build();
+        FeedOptions.Builder fob = FeedOptions.Builder.newInstance();
+        customColumnFeeders(fob);
+        FeedOptions fo = fob.build();
         new TableDataPopulator(op).process(fo);
 //        conn.rollback();
         conn.commit();

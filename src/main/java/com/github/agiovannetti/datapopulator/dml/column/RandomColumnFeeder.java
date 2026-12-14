@@ -34,6 +34,11 @@ public class RandomColumnFeeder extends AbstractColumnFeeder {
         return min + (Math.random() * (max - min));
     }
 
+    public static BigDecimal randomBigDecimal(BigDecimal min, BigDecimal max) {
+        return BigDecimal.valueOf(randomDouble(min.doubleValue(), max.doubleValue()));
+    }
+
+
     public static Float randomFloat(Float min, Float max) {
         return min + (float) (Math.random() * (max - min));
     }

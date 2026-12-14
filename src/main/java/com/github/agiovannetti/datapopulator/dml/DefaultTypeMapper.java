@@ -4,6 +4,7 @@ import com.github.agiovannetti.datapopulator.metadata.dto.ColumnMetaData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.sql.Date;
 import java.sql.Time;
@@ -21,12 +22,12 @@ public class DefaultTypeMapper implements TypeMapper {
         TYPES.put(Types.BIT, Boolean.class);
         TYPES.put(Types.TINYINT, Byte.class);
         TYPES.put(Types.SMALLINT, Integer.class);
-        TYPES.put(Types.INTEGER, BigInteger.class);
+        TYPES.put(Types.INTEGER, Integer.class);
         TYPES.put(Types.BIGINT, Long.class);
         TYPES.put(Types.FLOAT, Float.class);
         TYPES.put(Types.REAL, Double.class);
         TYPES.put(Types.DOUBLE, Double.class);
-        TYPES.put(Types.NUMERIC,  Long.class);
+        TYPES.put(Types.NUMERIC,  BigDecimal.class);
         TYPES.put(Types.DECIMAL, Double.class);
         TYPES.put(Types.CHAR, Character.class);
         TYPES.put(Types.VARCHAR, String.class);

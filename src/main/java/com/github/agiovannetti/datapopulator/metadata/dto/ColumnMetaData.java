@@ -130,8 +130,8 @@ public class ColumnMetaData implements Serializable {
 
     public String toString(boolean full) {
         final StringBuilder sb = new StringBuilder("ColumnMetaData{");
-        sb.append("columnName='").append(columnName).append('\'');
-        sb.append(", table=").append(tInfo);
+        sb.append("table=").append(tInfo);
+        sb.append(", columnName='").append(columnName).append('\'');
         sb.append(", type=").append(sqlType);
         if (full) {
             sb.append(", maxLen=").append(maxLen);
